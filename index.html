@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>铁钻特攻队：作业突击战</title>
+<meta name="claude:search" content="给小学四年级孩子做数学作业的像素风闯关游戏。孩子一题一题答题赚星星，用星星兑换自己设定的愿望；每题计时，打破纪录时机器人会变形庆祝，做错的题自动进错题本。画面是方块像素风格，有任务地图、补给箱和家长中心。类似作业打卡、奖励积分表、学习闯关小游戏。">
 <style>
 *{box-sizing:border-box}
 :root{--sky:#1b2646;--sky2:#283a66;--panel:#27335a;--panel2:#1d274a;--line:#0c1124;--ink:#f8f3e6;--muted:#b4bdd9;--grass:#5cc03b;--grass2:#3b8a25;--dirt:#82512a;--dirt2:#5e381b;--stone:#69728c;--stone2:#454d66;--gold:#ffc531;--dia:#44dcd3;--red:#ea4c3f;--orange:#ff8a2a;--dark:#1b1405;color-scheme:dark}
@@ -150,6 +151,23 @@ button{font:inherit}
 .recrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:2px solid var(--panel2);font-weight:800}
 .recrow b{color:var(--dia);white-space:nowrap}
 hr.sep{border:0;border-top:3px solid var(--line);margin:18px 0}
+.fig{margin:12px 0 2px;background:#fff;border:2px solid #d8d0bb;padding:10px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;max-height:300px;margin:0 auto}
+.fig text{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.figgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 12px}
+.figgrid.g1{grid-template-columns:1fr}.figgrid.g3{grid-template-columns:repeat(3,1fr)}
+.figgrid .cap{text-align:center;font-weight:800;font-size:15px;margin-top:4px;color:#1d1a14}
+.secs{display:grid;gap:12px;margin:4px 0 14px}
+.secb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;text-align:left;border:3px solid var(--line);padding:13px 16px;cursor:pointer;color:var(--dark);box-shadow:inset -4px -4px 0 rgba(0,0,0,.22),inset 4px 4px 0 rgba(255,255,255,.28),0 5px 0 var(--line);touch-action:manipulation}
+.secb b{font-size:22px;font-weight:900}.secb small{grid-column:1;font-weight:800;opacity:.85;font-size:14px}
+.secb .cnt{grid-row:1/3;grid-column:2;font-weight:900;font-size:16px;background:rgba(12,17,36,.85);color:var(--gold);padding:4px 8px}
+.secb.s1{background:var(--gold)}.secb.s2{background:var(--orange)}.secb.s3{background:var(--dia)}
+.secb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.grp{font-size:17px;font-weight:900;color:var(--dia);margin:20px 0 10px;text-shadow:2px 2px 0 var(--line)}
+.qtext.calc{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;padding:6px 0}
+.qtext.word{font-size:32px;text-align:center;padding:6px 0}
+.qcard .say{display:flex;margin:6px auto 0}
+.tinput.en{letter-spacing:.03em}
 .hidden{display:none!important}
 @media (min-width:600px){.qtext{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stage.go .f1{opacity:0}.stage.go .f2{opacity:1}.cf{display:none}}
@@ -228,7 +246,7 @@ const BANK=[
  N('一个数由12个亿、308个万、456个一组成，这个数写作（　）。',1203080456,{d:1,p:'第6页 第1题',h:'亿级写12，万级写0308，个级写0456。'}),
  N('这个数是一个（　）位数。',10,{p:'第6页 第1题'}),
  N('妙想划掉了9693869000中的两个数字，得到的数读作“九千六百九十三万九千”。她划掉的是从右往左数第（　）位和第（　）位上的数字。（用“、”隔开）',[5,6],{p:'第6页 第2题',h:'先把“九千六百九十三万九千”写成数字，再和原来的数一位一位比。'}),
- N('月球与地球的平均距离是一个六位数，这个数是多少千米？',384400,{d:1,p:'第6页 第3题',h:'最高位3在十万位；万位比3多5；十位、个位是0；再用“数字和是19”算出千位和百位。'}),
+ N('月球与地球的平均距离（单位：千米）是一个六位数：①最高位是3；②万位上的数字比最高位上的数字多5；③千位和百位上的数字相同；④十位和个位上计数单位的个数都是0；⑤所有数位上的数字之和是19。这个数是多少？',384400,{d:1,p:'第6页 第3题',h:'最高位3在十万位；万位比3多5；十位、个位是0；再用“数字和是19”算出千位和百位。'}),
  K('把月地距离写进第6页的数位顺序表。','十万位3、万位8、千位4、百位4、十位0、个位0。',{p:'第6页 第3题'})
 ]},
 {id:'e',name:'大豆产量',pg:'第7～8页',qs:[
@@ -336,22 +354,22 @@ const BANK=[
  C('第4位“7”表示？',CODE4,1,{p:'第15页 第1题'}),
  C('第5～7位“107”表示？',CODE4,2,{p:'第15页 第1题'}),
  C('最后一位“6”表示？',CODE4,3,{p:'第15页 第1题'}),
- N('“G-6-2-304/2”表示《三国演义》在（　）号书架第（　）层，序号为（　），共有（　）本。（用“、”隔开）',[6,2,304,2],{p:'第15页 第2题',h:'照着“7-3-155/5”的例子，一段一段对应。'}),
+ N('“7-3-155/5”表示《西游记》在7号书架第3层，序号为155，共有5本。照这样，“G-6-2-304/2”表示《三国演义》在（　）号书架第（　）层，序号为（　），共有（　）本。（用“、”隔开）',[6,2,304,2],{p:'第15页 第2题',h:'照着“7-3-155/5”的例子，一段一段对应。'}),
  K('拓展：做“编码小侦探”，找一类数字编码，查资料把每部分的含义记下来。','开放题：例如邮政编码、车牌号、商品条形码，每部分含义写清楚即可。',{p:'第15页 拓展'})
 ]},
 {id:'j',name:'编码的奥秘',pg:'第16～17页',qs:[
  N('身份证号码的第（　）位数字表示性别。',17,{p:'第16页 第1题'}),
  C('第17位是单数表示？',['男','女'],0,{p:'第16页 第1题'}),
  C('奇思身份证号后十二位是201601129513，显示正确的是？',['2016年11月29日，女','2016年11月29日，男','2016年1月12日，女','2016年1月12日，男'],3,{p:'第16页 第2题',h:'后十二位的前8位是出生日期；倒数第2位是性别码。'}),
- X('星期四的第28个快递，在第2个货柜的第1层，取件码是什么？（照“5-4-3015”的格式写）','2-1-4028',{p:'第16页 拓展',h:'“5-4-3015”：5是第5个货柜，4是第4层，3是星期三，015是第15个。'}),
- N('小泽身份证号码的地址码是（　）。',654201,{d:1,p:'第16页 拓展',h:'地址码是身份证号码的前6位。'}),
+ X('取件码“5-4-3015”表示星期三的第15个快递，在第5个货柜的第4层。那么星期四的第28个快递，在第2个货柜的第1层，取件码是什么？','2-1-4028',{p:'第16页 拓展',h:'“5-4-3015”：5是第5个货柜，4是第4层，3是星期三，015是第15个。'}),
+ N('小泽的身份证号码是65420120141123××××，他的地址码是（　）。',654201,{d:1,p:'第16页 拓展',h:'地址码是身份证号码的前6位。'}),
  K('654201表示哪里？你自己的地址码是多少、表示哪里？','654201：新疆维吾尔自治区塔城地区塔城市。孩子自己的地址码看身份证前6位。',{p:'第16页 拓展'}),
  N('学号规则是“入学年份(4位)+班级(2位)+顺序号(3位)”。小华2023年入学、6班、第21位，学号是（　）。',202306021,{d:1,p:'第17页',h:'班级不够2位前面补0，顺序号不够3位前面补0。'}),
  K('拓展：至少选三种信息，给班级图书角设计编码方案。','开放题：例如“书架层号+图书类别+序号”，规则说清楚、编码不重复即可。',{p:'第17页 拓展'})
 ]},
 {id:'k',name:'选手编码交流会',pg:'第18页',qs:[
- C('三种选手编码方案中，你认为最合理的是？',['方案一','方案二','方案三'],2,{p:'第18页',h:'360名同学来自6个年级、24个班，哪种编码能一眼看出年级和班级？'}),
- N('号码为51218的选手是（　）年级（　）班第（　）位报名的同学。（用“、”隔开）',[5,12,18],{p:'第18页 拓展'}),
+ C('学校要从6个年级、24个班中选出360名同学参赛。方案一：只用顺序号（001～999）；方案二：年级（1位）+顺序号（2位）；方案三：年级（1位）+班级（2位）+顺序号（2位）。你认为最合理的是？',['方案一','方案二','方案三'],2,{p:'第18页',h:'360名同学来自6个年级、24个班，哪种编码能一眼看出年级和班级？'}),
+ N('每位选手有一个5位数号码，40305表示四年级3班第5位报名的同学。号码为51218的选手是（　）年级（　）班第（　）位报名的同学。（用“、”隔开）',[5,12,18],{p:'第18页 拓展'}),
  N('二年级7班第24位报名的同学，号码是（　）。',20724,{d:1,p:'第18页 拓展'}),
  C('号码为30609和30909的两位选手在同一个班级吗？',['在同一个班','不在同一个班'],1,{p:'第18页 拓展',h:'第2、3位表示班级，一个是06，一个是09。'}),
  K('如果还要考虑性别，你建议怎样编码？举例说明。','开放题：例如在末尾加1位性别码（1表示男、2表示女），403051就是四年级3班第5位、男生。',{p:'第18页 拓展'})
@@ -425,6 +443,176 @@ const BANK=[
 ]}
 ];
 
+/* ================= 计算特训、单词挑战 题库（按固定种子生成，每次打开都一样） ================= */
+const GEN=(function(){
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const out=[];
+function calc(id,name,grp,seed,n,gen,h){const r=rng(seed),qs=[],seen={};let k=0;
+ while(qs.length<n&&k++<20000){const g=gen(r);if(!g||seen[g.e])continue;seen[g.e]=1;qs.push(N(g.e+' =（　）',g.a,{d:1,cls:'calc',rk:'ca',p:name,h:g.h||h}));}
+ out.push({id:id,name:name,pg:qs.length+'题',sec:'calc',grp:grp,qs:qs});}
+calc('ca','两位数加两位数','加法',101,15,r=>{const a=ri(r,11,89),b=ri(r,11,89);return a%10+b%10>=10?{e:a+' + '+b,a:a+b}:null;},'个位相加满十，要向十位进1。');
+calc('cb','三位数加法','加法',102,15,r=>{const a=ri(r,105,899),b=ri(r,105,899);return (a%10+b%10>=10||a%100+b%100>=100)?{e:a+' + '+b,a:a+b}:null;},'相同数位对齐，从个位加起，哪一位满十就向前一位进1。');
+calc('cc','两位数减两位数','减法',103,15,r=>{const a=ri(r,31,98),b=ri(r,12,a-5);return a%10<b%10?{e:a+' − '+b,a:a-b}:null;},'个位不够减，从十位退1当10再减。');
+calc('cd','三位数减法','减法',104,15,r=>{const a=r()<.4?ri(r,3,9)*100+ri(r,1,9):ri(r,301,999),b=ri(r,102,a-20);return (a%10<b%10||a%100<b%100)?{e:a+' − '+b,a:a-b}:null;},'哪一位不够减，就向前一位借1；前一位是0时要接着向前借。');
+calc('ce','加减混合','加减混合',105,10,r=>{const a=ri(r,120,600),b=ri(r,50,300);if(r()<.5){const c=ri(r,40,a+b-10);return {e:a+' + '+b+' − '+c,a:a+b-c};}if(b>=a)return null;const c=ri(r,20,300);return {e:a+' − '+b+' + '+c,a:a-b+c};},'从左往右依次计算。');
+calc('cf','乘一位数','乘法',106,15,r=>{const a=r()<.5?ri(r,12,98):ri(r,102,899),b=ri(r,2,9);return a%10===0?null:{e:a+' × '+b,a:a*b};},'用一位数分别去乘每一位，满几十就向前一位进几。');
+calc('cg','两位数乘两位数','乘法',107,15,r=>{const a=ri(r,12,98),b=ri(r,12,98);return (a%10===0||b%10===0)?null:{e:a+' × '+b,a:a*b};},'先用个位去乘，再用十位去乘，最后把两次的积加起来。');
+calc('ch','三位数乘两位数','乘法',108,15,r=>{const z=r();const a=z<.25?ri(r,1,9)*100+ri(r,1,9):ri(r,102,899),b=z>.8?ri(r,2,9)*10:ri(r,12,98);return {e:a+' × '+b,a:a*b};},'先用个位去乘，再用十位去乘（积的末位和十位对齐），最后相加。');
+calc('ci','除以一位数','除法',109,15,r=>{const b=ri(r,2,9),q=ri(r,12,199),a=b*q;return a>=100&&a<=999?{e:a+' ÷ '+b,a:q}:null;},'从最高位除起，最高位不够商1，就看前两位。');
+calc('cj','除数是两位数','除法',110,15,r=>{const b=ri(r,11,89),q=ri(r,2,40),a=b*q;return a>=100&&a<=999?{e:a+' ÷ '+b,a:q}:null;},'把除数看成整十数来试商，再调整。');
+(function(){const r=rng(111),qs=[],seen={};let k=0;while(qs.length<15&&k++<20000){const b=ri(r,11,89),q=ri(r,2,40),m=ri(r,1,b-1),a=b*q+m;if(a<100||a>999||seen[a+'/'+b])continue;seen[a+'/'+b]=1;
+ qs.push(N(a+' ÷ '+b+' =（　）……（　）',[q,m],{d:1,cls:'calc',rk:'ca',p:'有余数的除法：商和余数用“、”隔开',h:'余数一定比除数小。先写商，再写余数，中间点“、”。'}));}
+ out.push({id:'ck',name:'有余数的除法',pg:qs.length+'题',sec:'calc',grp:'除法',qs:qs});})();
+out.push({id:'cl',name:'巧算（运算律）',pg:'12题',sec:'calc',grp:'巧算',qs:[['25 × 4 × 17',1700,'先算25×4=100。'],['125 × 8 × 7',7000,'先算125×8=1000。'],['38 + 65 + 62',165,'38和62凑成100。'],['99 × 36',3564,'99=100−1，就是100个36减去1个36。'],['101 × 46',4646,'101=100+1。'],['25 × 44',1100,'44=4×11，先算25×4。'],['125 × 32',4000,'32=8×4，先算125×8。'],['47 × 36 + 47 × 64',4700,'两个积里都有47，36+64=100。'],['360 − 98',262,'减98，可以先减100，再加2。'],['456 + 199',655,'加199，可以先加200，再减1。'],['72 × 25',1800,'72=18×4，先算4×25=100。'],['1000 − 358 − 142',500,'358和142加起来正好是500。']].map(x=>N(x[0]+' =（　）',x[1],{d:1,cls:'calc',rk:'ca',p:'用简便方法算一算',h:x[2]}))});
+
+const EB=[['颜色和数字','red=红色|yellow=黄色|blue=蓝色|green=绿色|white=白色|black=黑色|pink=粉色|purple=紫色|brown=棕色|orange=橙色|one=一|two=二|three=三|four=四|five=五|six=六|seven=七|eight=八|nine=九|ten=十|eleven=十一|twelve=十二'],
+ ['动物','cat=猫|dog=狗|bird=鸟|fish=鱼|duck=鸭子|pig=猪|cow=奶牛|sheep=绵羊|horse=马|rabbit=兔子|tiger=老虎|lion=狮子|monkey=猴子|panda=熊猫|elephant=大象|bear=熊'],
+ ['食物和饮料','apple=苹果|banana=香蕉|pear=梨|grape=葡萄|egg=鸡蛋|milk=牛奶|juice=果汁|rice=米饭|cake=蛋糕|noodles=面条|ice cream=冰淇淋|soup=汤|pizza=比萨饼|hamburger=汉堡包|biscuit=饼干'],
+ ['家人和身体','father=爸爸|mother=妈妈|brother=哥哥；弟弟|sister=姐姐；妹妹|grandfather=爷爷；外公|grandmother=奶奶；外婆|family=家；家庭|friend=朋友|head=头|face=脸|eye=眼睛|ear=耳朵|nose=鼻子|mouth=嘴巴|hand=手|arm=手臂|leg=腿|foot=脚'],
+ ['学校和衣物','book=书|pen=钢笔|pencil=铅笔|ruler=尺子|rubber/eraser=橡皮|bag=书包；包|desk=书桌|chair=椅子|teacher=老师|student=学生|classroom=教室|shirt=衬衫|T-shirt=T恤衫|dress=连衣裙|skirt=短裙|coat=外套|hat=帽子|shoes=鞋子|socks=袜子'],
+ ['动作','run=跑|jump=跳|swim=游泳|fly=飞|sing=唱歌|dance=跳舞|draw=画画|read=读|write=写|eat=吃|drink=喝|sleep=睡觉|play=玩|walk=走路|ride=骑'],
+ ['形容词和天气','big=大的|small=小的|long=长的|short=短的；矮的|fat=胖的|thin=瘦的|happy=开心的|sad=难过的|hungry=饥饿的|thirsty=口渴的|tired=累的|good=好的|new=新的|old=旧的；老的|sunny=晴朗的|rainy=下雨的|cloudy=多云的|windy=刮风的']];
+const E4=[['四上 Unit 1','city=城市|building=建筑物；楼房|flat=公寓|street=街道|country=国家|farm=农场|house=房子|people=人；人们|live=居住|many=许多|place=地方|quiet=安静的|all kinds of=各种各样的|a lot of=许多'],
+ ['四上 Unit 2','eagle=老鹰|owl=猫头鹰|honeybee=蜜蜂|nest=巢；窝|their=他们的；它们的|tree hole=树洞|safe=安全的|there=那里|snake=蛇|hive=蜂巢|under=在……下面|at night=在晚上|make honey=酿蜜'],
+ ['四上 Unit 3','plus=加；加号|equal=等于|answer=答案；回答|minus=减；减号|odd numbers=奇数|even numbers=偶数|use=使用|help=帮助|count=数数|thing=东西；事物|say=说|every day=每天|how many=多少（问数量）'],
+ ['四上 Unit 4','supermarket=超市|a bag of rice=一袋米|a box of eggs=一盒鸡蛋|a bottle of juice=一瓶果汁|buy=买；购买|sell=卖；出售|need=需要|shopping list=购物单|each=每个|team=队；组|faster=更快的|candy=糖果|bread=面包|win=赢；获胜|still=仍然；还|share=分享|water=水；浇水|how much=多少钱|a bar of chocolate=一块巧克力'],
+ ['四上 Unit 5','spring=春天|warm=温暖的|summer=夏天|hot=炎热的|autumn=秋天|cool=凉爽的|winter=冬天|cold=寒冷的|parent=父亲或母亲|season=季节|year=年|grow=生长|get=变得|usually=通常|after=在……之后|fall=落下|turn=变成|often=经常|snow=雪；下雪|then=然后|begin=开始'],
+ ['四上 Unit 6','flower=花|fruit=水果；果实|leaf=叶子|soil=土壤|sunflower=向日葵|seed=种子|put=放|plant=植物|root=根|tall=高的|round=圆形的|oil=食用油|amazing=令人惊叹的'],
+ ['四上 Unit 7','green light=绿灯|red light=红灯|wait=等待|cross=穿过|Mr=先生|way=路线；道路|road=马路|should=应该|first=首先|left=左边|car=小汽车|right=右边|skate=滑滑板|sorry=对不起|kid=小孩|late=迟到的|Good job!=做得好！|Hurry up!=快点！'],
+ ['四上 Unit 8','go shopping=去购物|go for a walk=去散步|use the internet=上网|do exercise=锻炼|do housework=做家务|do gardening=做园艺|grandparent=祖父母；外祖父母|week=星期；周|work=工作|always=总是|vlog=视频博客|watch=观看|do tai chi=打太极拳|tidy up=收拾；整理']];
+const IDS='abcdefghijklmnopqrstuvwxyzABCD';let ei=0;
+function eng(title,grp,str,seed){const W=str.split('|').map(x=>{const p=x.split('='),alts=p[0].split('/');return {en:alts[0],alts:alts,zh:p[1]};}),r=rng(seed);
+ const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+ const q1=W.map(w=>{const others=sh(W.filter(o=>o.zh!==w.zh).map(o=>o.zh).filter((z,i,a)=>a.indexOf(z)===i));const opts=sh(others.slice(0,3).concat([w.zh]));
+  return C(w.en,opts,opts.indexOf(w.zh),{rk:'ew',cls:'word',say:w.en,p:'英译汉：选出中文意思',h:w.en+' = '+w.zh});});
+ const q2=W.map(w=>{const acc=W.filter(o=>o.zh===w.zh).reduce((a,o)=>a.concat(o.alts),[]),ws=w.en.split(' '),n=w.en.replace(/[^A-Za-z]/g,'').length;
+  return X(w.zh,acc,{en:1,rk:'es',cls:'word',p:'汉译英：拼出英文',h:ws.length>1?'一共'+ws.length+'个单词，第一个字母是 '+w.en[0]:'首字母是 '+w.en[0]+'，一共'+n+'个字母'});});
+ const sample=W.slice(0,3).map(w=>w.en).join(', ')+'…';
+ out.push({id:'e'+IDS[ei++],name:title+' 认一认',pg:sample,sec:'eng',grp:grp,qs:q1});
+ out.push({id:'e'+IDS[ei++],name:title+' 拼一拼',pg:sample,sec:'eng',grp:grp,qs:q2});}
+EB.forEach((x,i)=>eng(x[0],'一～三年级常用词',x[1],201+i));
+E4.forEach((x,i)=>eng(x[0],'四年级上册（2026新版）',x[1],301+i));
+return out;})();
+
+/* ================= 题目配图（按练习册重新绘制，不含原书上的笔迹和答案） ================= */
+const FIG=(function(){
+const INK='#1d1a14',BL='#2f7fd1',BD='#1b5fa8',BEAD='#8cc8f2',AC='#e2701b';
+const R=d=>d*Math.PI/180;
+const sv=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
+const ln=(x1,y1,x2,y2,c,w,ex)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||INK}" stroke-width="${w||2}" stroke-linecap="round" ${ex||''}/>`;
+const tx=(x,y,s,z,a,c,b)=>`<text x="${x}" y="${y}" font-size="${z||16}" text-anchor="${a||'middle'}" fill="${c||INK}"${b?' font-weight="700"':''}>${s}</text>`;
+const dt=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r||4}" fill="${c||INK}"/>`;
+const pt=(x,y,deg,len)=>[x+len*Math.cos(R(deg)),y-len*Math.sin(R(deg))];
+const arc=(x,y,r,a1,a2,c,w)=>{const p=pt(x,y,a1,r),q=pt(x,y,a2,r);return `<path d="M${p[0]} ${p[1]} A${r} ${r} 0 ${Math.abs(a2-a1)>180?1:0} 0 ${q[0]} ${q[1]}" fill="none" stroke="${c||AC}" stroke-width="${w||2.5}"/>`;};
+const grid=(cls,items)=>`<div class="figgrid ${cls||''}">${items.map(i=>`<div>${i[0]}<div class="cap">${i[1]}</div></div>`).join('')}</div>`;
+function counter(labels,beads,w,fz){w=w||44;fz=fz||16;const W=labels.length*w+16,base=150;let b=`<rect x="4" y="${base}" width="${W-8}" height="46" fill="#fff" stroke="${BD}" stroke-width="2"/>`;
+ labels.forEach((lb,i)=>{const x=8+i*w+w/2;b+=`<rect x="${x-3}" y="16" width="6" height="${base-16}" fill="#fff" stroke="${BD}" stroke-width="1.5"/>`;
+  for(let k=0;k<(beads[i]||0);k++)b+=`<ellipse cx="${x}" cy="${base-7-k*12.5}" rx="${Math.min(16,w/2-3)}" ry="6" fill="${BEAD}" stroke="${BD}" stroke-width="1.5"/>`;
+  const ch=[...lb];b+=ch.length===1?tx(x,base+30,ch[0],fz):tx(x,base+20,ch[0],fz)+tx(x,base+21+fz,ch[1],fz);});
+ return sv(W,base+50,b);}
+const L6=['十万','万','千','百','十','个'],L12=['千亿','百亿','十亿','亿','千万','百万','十万','万','千','百','十','个'];
+function abacus(d,cw){cw=cw||34;const W=d.length*cw+20,top=10,beam=60,bot=170,ry=6.5,rx=Math.min(14,cw/2-2);let b=`<rect x="4" y="${top}" width="${W-8}" height="${bot-top}" fill="#fff" stroke="${BD}" stroke-width="3"/>`,bs='';
+ d.forEach((v,i)=>{const x=10+i*cw+cw/2;b+=ln(x,top,x,bot,BD,2);const e=y=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${BEAD}" stroke="${BD}" stroke-width="1.5"/>`;
+  bs+=e(v>=5?beam-3-ry:top+2+ry);const low=v%5;for(let k=0;k<4;k++)bs+=e(k<low?beam+3+ry+k*2*ry:bot-2-ry-(3-k)*2*ry);});
+ return sv(W,bot+6,b+`<rect x="4" y="${beam-3}" width="${W-8}" height="6" fill="${BD}"/>`+bs);}
+function nl(W,x0,n,step,big,labels,fz,extra){fz=fz||18;const y=64,x1=x0+n*step;let b=ln(x0-12,y,x1+14,y,BD,2.5)+`<path d="M${x1+14} ${y-6} L${x1+26} ${y} L${x1+14} ${y+6} Z" fill="${BD}"/>`;
+ for(let k=0;k<=n;k++){const B=big(k);b+=ln(x0+k*step,y,x0+k*step,y-(B?14:8),BD,B?2.5:1.5);}
+ labels.forEach(l=>{b+=tx(l[0],l[2]?y-22:y+fz+8,l[1],fz);});return sv(W,y+fz+16,b+(extra||''));}
+function clock(h,m,size){size=size||160;const c=size/2,Rr=c-6;let b=`<circle cx="${c}" cy="${c}" r="${Rr}" fill="#fff" stroke="${BL}" stroke-width="7"/>`;
+ for(let i=0;i<60;i++){const a=R(90-i*6),r1=Rr-5,r2=Rr-(i%5?9:14);b+=ln(c+r1*Math.cos(a),c-r1*Math.sin(a),c+r2*Math.cos(a),c-r2*Math.sin(a),INK,i%5?1:2);}
+ for(let i=1;i<=12;i++){const a=R(90-i*30),r=Rr-27;b+=tx(c+r*Math.cos(a),c-r*Math.sin(a)+6,i,16);}
+ const ha=R(90-((h%12)+m/60)*30),ma=R(90-m*6);
+ b+=ln(c,c,c+Rr*0.45*Math.cos(ha),c-Rr*0.45*Math.sin(ha),BD,6)+ln(c,c,c+Rr*0.7*Math.cos(ma),c-Rr*0.7*Math.sin(ma),BD,3.5)+dt(c,c,5,BD);
+ return sv(size,size,b);}
+function rod(d,h,x,y){let b='';const c=BD,w=3;if(!d)return b;
+ if(!h){if(d<=5){const s=(28-(d-1)*6)/2;for(let k=0;k<d;k++)b+=ln(x+s+k*6+1,y,x+s+k*6+1,y+40,c,w);}
+  else{b+=ln(x+2,y+3,x+28,y+3,c,w);const n=d-5,s=(28-(n-1)*6)/2;for(let k=0;k<n;k++)b+=ln(x+s+k*6+1,y+3,x+s+k*6+1,y+40,c,w);}}
+ else{if(d<=5){const s=(40-(d-1)*7)/2;for(let k=0;k<d;k++)b+=ln(x,y+s+k*7,x+30,y+s+k*7,c,w);}
+  else{const n=d-5;for(let k=0;k<n;k++)b+=ln(x,y+38-k*6,x+30,y+38-k*6,c,w);b+=ln(x+15,y+2,x+15,y+38-(n-1)*6,c,w);}}
+ return b;}
+const SH={t:(x,y)=>`<path d="M${x+10} ${y} L${x+20} ${y+18} L${x} ${y+18} Z" fill="none" stroke="${BL}" stroke-width="2"/>`,
+ c:(x,y)=>`<circle cx="${x+10}" cy="${y+10}" r="8.5" fill="none" stroke="${BL}" stroke-width="2"/>`,
+ s:(x,y)=>`<rect x="${x+1}" y="${y+1}" width="18" height="18" fill="${BL}"/>`,
+ h:(x,y)=>`<path d="M${x+10} ${y+18} C${x-2} ${y+9} ${x+2} ${y-2} ${x+10} ${y+5} C${x+18} ${y-2} ${x+22} ${y+9} ${x+10} ${y+18} Z" fill="${BL}"/>`,
+ m:(x,y)=>`<path d="M${x+13} ${y+1} A9 9 0 1 0 ${x+13} ${y+19} A7 7 0 1 1 ${x+13} ${y+1} Z" fill="${BL}"/>`};
+const box=(x,y,w,h,dd)=>`<polygon points="${x},${y} ${x+dd},${y-dd} ${x+w+dd},${y-dd} ${x+w},${y}" fill="#d6ebfb" stroke="${BL}" stroke-width="1"/><polygon points="${x+w},${y} ${x+w+dd},${y-dd} ${x+w+dd},${y+h-dd} ${x+w},${y+h}" fill="#86bdea" stroke="${BL}" stroke-width="1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#b9dcf7" stroke="${BL}" stroke-width="1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#fg10)"/>`;
+const F={
+ cubes(){let b=`<defs><pattern id="fg10" width="3.4" height="3.4" patternUnits="userSpaceOnUse"><path d="M3.4 0H0V3.4" fill="none" stroke="#5a9ad6" stroke-width=".5"/></pattern></defs>`;
+  [[8,0,''],[5,3,'r'],[5,3,'u'],[5,0,'']].forEach((r,ri)=>{const y=18+ri*58;for(let i=0;i<r[0];i++)b+=box(10+i*50,y,34,34,10);
+   for(let i=0;i<r[1];i++)b+=box(262+i*22,y,6,34,10);
+   if(r[2]==='r')for(let i=0;i<4;i++)b+=box(340+i*16,y,4,34,3);
+   if(r[2]==='u')for(let i=0;i<4;i++)b+=box(340+i*16,y+28,5,5,2);});
+  return sv(420,236,b);},
+ ctr6(){return counter(L6,[]);},
+ ctr6b(){return counter(L6,[0,6,3,0,0,0]);},
+ ctr12(){return counter(L12,[0,3,3,1,5,2,4,0,0,1,0,4],34,17);},
+ ctr12x2(){return grid('g1',[[counter(L12,[],34,17),'2015年'],[counter(L12,[],34,17),'2023年']]);},
+ ab4(){return grid('',[[abacus([0,0,1,5,7]),'（157）'],[abacus([0,4,0,7,1]),'第2个'],[abacus([2,5,0,0,0]),'第3个'],[abacus([7,0,0,8,1]),'第4个']]);},
+ ab13(){return abacus([0,0,0,0,0,0,0,0,3,0,6,9,0],27);},
+ nlYi(){const t=['十亿','（　）','（　）','四十亿','（　）','六十亿','七十亿','（　）','九十亿','（　）'];return nl(570,40,9,54,()=>true,t.map((s,i)=>[40+i*54,s,i%2]),20);},
+ nlWan(){return nl(500,20,32,14,k=>(560+10*k)%100===0,[[76,'600万'],[216,'700万']],18);},
+ nlB(){return nl(500,60,5,80,k=>k===0||k===5,[[60,'7万'],[460,'8万'],[232,'B']],18,dt(232,64,6,AC));},
+ nl45(){return nl(510,30,40,11,k=>k%10===0,[[140,'4万'],[250,'5万'],[360,'6万']],18);},
+ nlPop(){return grid('g1',[[nl(310,30,10,24,k=>k===0||k===10,[[30,'1756万'],[270,'1757万']],17),'深圳：四舍五入到万位'],[nl(310,20,20,13,k=>k===5||k===15,[[85,'1亿'],[215,'2亿']],17),'广东：四舍五入到亿位']]);},
+ dots(){const P=[[292,45,'4万零八百',0,-14],[443,97,'59000',0,-14],[583,65,'36万',0,-14],[500,145,'六百八十一万',74,8],[430,320,'6849700',0,30],[385,215,'10030000',0,-14],[200,320,'109230000',0,30],[250,262,'一亿八千五百万',88,24],[205,262,'2亿',-30,8],[152,182,'四亿五千万',-60,8],[250,200,'990000000',0,30],[358,136,'10亿',-34,4]];
+  return '<div style="min-width:600px">'+sv(740,370,P.map(p=>dt(p[0],p[1],6,BD)+tx(p[0]+p[3],p[1]+p[4],p[2],21)).join(''))+'</div>';},
+ door(){let b=`<circle cx="110" cy="128" r="14" fill="#ffd9b3" stroke="${INK}" stroke-width="2"/><path d="M96 124 Q110 104 124 124" fill="${BL}"/><rect x="98" y="142" width="24" height="34" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="99" y="176" width="9" height="24" fill="${BL}"/><rect x="112" y="176" width="9" height="24" fill="${BL}"/>`;
+  b+=ln(62,114,62,200,INK,1.5)+ln(54,114,70,114,INK,1.5)+ln(54,200,70,200,INK,1.5)+`<path d="M62 114 l-5 9 h10z M62 200 l-5 -9 h10z" fill="${INK}"/>`+tx(54,162,'110 cm',16,'end');
+  b+=`<rect x="170" y="24" width="86" height="176" fill="#fff" stroke="${BD}" stroke-width="3"/><rect x="180" y="34" width="66" height="160" fill="none" stroke="${BD}" stroke-width="1.5"/><rect x="186" y="110" width="16" height="5" fill="${BD}"/>`+ln(10,200,290,200,INK,2);
+  b+=`<rect x="20" y="36" width="112" height="46" rx="8" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`+tx(76,55,'门大约是',15)+tx(76,74,'多高？',15);return sv(300,210,b);},
+ scale(){let b=`<path d="M30 150 L230 150 L210 190 L50 190 Z" fill="#fff" stroke="${BD}" stroke-width="3"/><rect x="40" y="130" width="180" height="20" rx="6" fill="#dfe9f5" stroke="${BD}" stroke-width="2.5"/>`;
+  [[85,104],[130,96],[175,104],[108,64],[152,64]].forEach(p=>{b+=`<circle cx="${p[0]}" cy="${p[1]}" r="24" fill="#ff9b8a" stroke="${INK}" stroke-width="2"/>`+ln(p[0],p[1]-24,p[0]+3,p[1]-32,INK,2);});
+  return sv(260,200,b+`<rect x="95" y="158" width="72" height="24" fill="#1d2a3a"/>`+tx(131,176,'2.00 kg',16,'middle','#7dff9a',1));},
+ clk1010(){return clock(10,10);},clk3(){return clock(3,0);},clk6(){return clock(6,0);},clk5(){return clock(5,0);},clk12(){return clock(12,0);},clk830(){return clock(8,30);},
+ clocks5(){return grid('g3',[[clock(3,0),'①'],[clock(6,0),'②'],[clock(5,0),'③'],[clock(12,0),'④'],[clock(8,30),'⑤']]);},
+ rods(){let b='';[[7,1],[3,0],[2,1],[6,0]].forEach((p,i)=>{b+=rod(p[0],p[1],10+i*42,10);});[[9,0],[0,0],[3,0]].forEach((p,i)=>{b+=rod(p[0],p[1],230+i*42,10);});return sv(370,90,b+tx(88,80,'左边这组',16)+tx(287,80,'右边这组',16));},
+ rodtable(){let b=tx(28,40,'纵式',16)+tx(28,95,'横式',16);for(let d=1;d<=9;d++){const x=58+(d-1)*44;b+=rod(d,0,x,14)+rod(d,1,x,68)+tx(x+15,134,d,16);}return sv(460,142,b);},
+ shapes(){const rows=[['t','t','t','c','c','h'],['t','t','t','c','c','c','s','s','m'],['t','t','c','c','c','c','s','s','h','h','h','m']],out=['写作：32010','写作：33201','写作：（　　）'];let b='';
+  rows.forEach((r,ri)=>{const y=12+ri*44;b+=`<rect x="4" y="${y-6}" width="${r.length*25+14}" height="32" rx="10" fill="none" stroke="${BL}" stroke-width="2"/>`;r.forEach((s,i)=>{b+=SH[s](12+i*25,y);});b+=tx(332,y+16,out[ri],17,'start');});return sv(470,140,b);},
+ lines6(){const P=[[[10,40,70,40],1,1],[[18,14,62,58],0,0],[[10,40,70,40],1,0],[[20,40,60,40],1,1],[[4,40,76,40],0,0],[[16,16,70,56],1,0]];let b='';
+  P.forEach((p,i)=>{const o=i*82,q=p[0];b+=ln(o+q[0],q[1],o+q[2],q[3],BL,2.5);if(p[1])b+=dt(o+q[0],q[1],4.5,BD);if(p[2])b+=dt(o+q[2],q[3],4.5,BD);b+=tx(o+40,94,'①②③④⑤⑥'[i],22);});return sv(492,102,b);},
+ abcd(){let b=ln(14,40,406,40,INK,2);[['A',80],['B',160],['C',250],['D',330]].forEach(p=>{b+=dt(p[1],40,5)+tx(p[1],72,p[0],20);});return sv(420,84,b);},
+ ab2(){return sv(300,130,dt(70,50,5)+tx(54,44,'A',20)+dt(220,96,5)+tx(238,90,'B',20));},
+ pfan(){let b=ln(40,170,330,170,INK,2.5);[['A',40],['B',95],['C',150],['D',215],['E',330]].forEach(p=>{b+=ln(215,30,p[1],170,BL,2)+tx(p[1],196,p[0],19);});
+  return sv(370,206,b+`<path d="M215 158 H227 V170" fill="none" stroke="${INK}" stroke-width="1.5"/>`+dt(215,30,3.5)+tx(215,20,'P',19));},
+ pairs4(){const G=[ln(10,20,104,44,BL,2.5)+ln(6,52,100,76,BL,2.5),ln(22,84,62,14,BL,2.5)+ln(60,86,110,44,BL,2.5),
+  `<path d="M22 78 A38 38 0 0 1 98 78" fill="none" stroke="${BL}" stroke-width="2.5"/><path d="M34 78 A26 26 0 0 1 86 78" fill="none" stroke="${BL}" stroke-width="2.5"/>`,ln(8,30,64,30,BL,2.5)+ln(56,70,112,70,BL,2.5)];
+  return sv(500,124,G.map((g,i)=>`<g transform="translate(${i*126},0)">${g}${tx(60,116,'第'+(i+1)+'组',18)}</g>`).join(''));},
+ quad2(){let b=`<polygon points="44,24 160,24 126,100 10,100" fill="none" stroke="${BL}" stroke-width="2.5"/>`+tx(40,18,'C',18)+tx(166,18,'D',18)+tx(132,120,'E',18)+tx(8,120,'F',18)+tx(85,142,'图1',18);
+  b+=`<polygon points="232,24 352,24 316,100 232,100" fill="none" stroke="${BL}" stroke-width="2.5"/><path d="M232 88 H244 V100" fill="none" stroke="${INK}" stroke-width="1.5"/>`+tx(226,18,'A',18)+tx(358,18,'B',18)+tx(322,120,'C',18)+tx(226,120,'D',18)+tx(290,142,'图2',18);return sv(380,150,b);},
+ venn(){const e=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${BL}" stroke-width="2"/>`;
+  const A=sv(170,122,e(85,62,80,56)+e(85,74,58,40)+e(85,84,34,24)+tx(85,26,'相交',15)+tx(85,52,'平行',15)+tx(85,90,'垂直',15));
+  const B=sv(170,122,e(85,60,80,56)+ln(70,5,70,115,BL,2)+tx(38,65,'平行',15)+tx(118,34,'相交',15)+e(118,76,32,22)+tx(118,81,'垂直',15));
+  const C=sv(170,122,e(85,60,80,56)+ln(6,52,164,52,BL,2)+ln(85,52,85,116,BL,2)+tx(85,34,'相交',15)+tx(48,88,'平行',15)+tx(122,88,'垂直',15));
+  return grid('g3',[[A,'A'],[B,'B'],[C,'C']]);},
+ village(){let b=`<path d="M70 70 L100 46 L130 70 Z" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="78" y="70" width="44" height="34" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="94" y="84" width="12" height="20" fill="${BL}"/>`+dt(100,124,5,BL)+tx(100,148,'青山村',16);
+  b+=ln(40,210,360,160,BD,2.5)+ln(50,236,370,186,BD,2.5);for(let i=0;i<5;i++){const x=90+i*55,y=213-i*8.6;b+=`<path d="M${x} ${y} q8 -6 16 0 t16 0" fill="none" stroke="${BL}" stroke-width="1.5"/>`;}
+  return sv(390,244,b+tx(320,230,'绿水河',16));},
+ pWin(){return sv(190,140,`<rect x="40" y="10" width="110" height="110" fill="#eaf4fd" stroke="${INK}" stroke-width="4"/>`+ln(95,10,95,120,INK,3)+ln(40,65,150,65,INK,3)+`<path d="M48 34 H64 V18" fill="none" stroke="${AC}" stroke-width="3"/>`);},
+ pWheel(){let b=`<circle cx="90" cy="76" r="54" fill="none" stroke="${INK}" stroke-width="5"/>`;for(let a=0;a<360;a+=30){const p=pt(90,76,a,52);b+=ln(90,76,p[0],p[1],INK,1.2);}
+  return sv(180,150,b+dt(90,76,6)+arc(90,76,67,95,445,AC,3)+`<path d="M101 2 L88 9 L101 16 Z" fill="${AC}"/>`);},
+ pFan(){let b=`<path d="M20 120 A70 70 0 0 1 160 120 Z" fill="#fde8c8" stroke="${INK}" stroke-width="2.5"/>`;for(let a=0;a<=180;a+=15){const p=pt(90,120,a,70);b+=ln(90,120,p[0],p[1],INK,1.2);}return sv(180,132,b+arc(90,120,22,0,180,AC,3)+dt(90,120,4));},
+ pPizza(){const p=pt(95,118,30,86),q=pt(95,118,150,86);let b=`<path d="M95 118 L${p[0]} ${p[1]} A86 86 0 0 0 ${q[0]} ${q[1]} Z" fill="#ffd27a" stroke="${INK}" stroke-width="2.5"/>`;
+  [[95,58],[70,80],[120,80],[95,92]].forEach(c=>{b+=`<circle cx="${c[0]}" cy="${c[1]}" r="8" fill="#e5543f"/>`;});return sv(190,126,b+arc(95,118,22,30,150,AC,3));},
+ pSc(){const a=pt(90,92,70,86),c=pt(90,92,110,86);let b=ln(90,92,a[0],a[1],INK,6)+ln(90,92,c[0],c[1],INK,6)+ln(90,92,74,112,INK,5)+ln(90,92,106,112,INK,5)+`<circle cx="68" cy="124" r="14" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="112" cy="124" r="14" fill="none" stroke="${INK}" stroke-width="5"/>`;
+  return sv(180,146,b+dt(90,92,4,'#fff')+arc(90,92,26,70,110,AC,3));},
+ rays5(){let b=ln(20,140,340,140,BL,2.5);[30,90,120].forEach(a=>{const p=pt(180,140,a,118);b+=ln(180,140,p[0],p[1],BL,2.5);});return sv(360,150,b+dt(180,140,3,BL));},
+ dotgrid(){let b='';for(let r=0;r<7;r++)for(let c=0;c<9;c++)b+=dt(20+c*30,15+r*28,2.6,BL);const y=155;return sv(290,190,b+ln(50,y,170,y,INK,2.5)+dt(50,y,4.5)+dt(170,y,4.5)+tx(40,y-8,'O',17)+tx(182,y-8,'A',17));},
+ para4(){return sv(260,120,`<polygon points="62,20 232,20 200,104 30,104" fill="#eaf4fd" stroke="${BL}" stroke-width="2.5"/>`+tx(78,42,'1',17)+tx(214,42,'4',17)+tx(50,96,'2',17)+tx(186,96,'3',17));},
+ angles20(){let b='';[[20,'第1个（20°）'],[40,'第2个'],[60,'第3个']].forEach((p,i)=>{const x=14+i*164,y=112,q=pt(x,y,p[0],120);b+=ln(x,y,x+120,y,BL,2.5)+ln(x,y,q[0],q[1],BL,2.5)+arc(x,y,26,0,p[0],AC,2)+tx(x+60,y+28,p[1],17);});return sv(500,148,b);},
+ folds(){const cap=['原来','对折1次','对折2次','对折3次'],LL=[[],[90],[90,0],[90,0,45,135]];let b='';
+  LL.forEach((ls,i)=>{const cx=56+i*110,cy=58,r=46;b+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#eaf4fd" stroke="${BL}" stroke-width="2.5"/>`;ls.forEach(a=>{const p=pt(cx,cy,a,r),q=pt(cx,cy,a+180,r);b+=ln(p[0],p[1],q[0],q[1],BL,1.5,'stroke-dasharray="4 4"');});b+=dt(cx,cy,3.5)+tx(cx-11,cy-7,'O',14)+tx(cx,cy+r+24,cap[i],16);});return sv(446,134,b);},
+ ang123(){const l=pt(200,122,137,150),r=pt(200,122,32,170);let b=ln(20,122,390,122,BL,2.5)+ln(200,122,l[0],l[1],BL,2.5)+ln(200,122,r[0],r[1],BL,2.5);
+  b+=arc(200,122,20,137,180,AC,2)+arc(200,122,28,32,137,AC,2)+arc(200,122,20,0,32,AC,2);return sv(400,134,b+tx(168,116,'1',15)+tx(200,86,'2',15)+tx(234,116,'3',15)+tx(100,106,'43°',17)+tx(320,106,'32°',17));}
+};
+return F;})();
+const FIGMAP={b1:'cubes',b2:'ctr6',b3:'ctr6b',b4:'ctr6b',c1:'nlYi',c8:'ctr12x2',e16:'nlWan',e25:'dots',f1:'door',f2:'scale',f3:'clk1010',f11:'nlPop',f13:'nlB',f18:'nl45',
+ g3:'ab4',g4:'ab4',g5:'ab4',g14:'rods',g15:'rods',g16:'rodtable',g17:'shapes',h1:'ab13',h2:'ab13',h3:'ctr12',h4:'ctr12',l1:'lines6',l2:'lines6',l3:'lines6',l11:'abcd',l12:'abcd',l13:'ab2',
+ m3:'pfan',m4:'pfan',m5:'pfan',n1:'pairs4',n2:'pairs4',n3:'pairs4',n4:'pairs4',n6:'quad2',n7:'quad2',n8:'quad2',n9:'quad2',n11:'venn',n13:'village',
+ o1:'pWin',o2:'pWheel',o3:'pFan',o4:'pPizza',o5:'pSc',o7:'clk3',o8:'clk6',o9:'clk5',o10:'clk12',o11:'clk830',o12:'clocks5',o13:'rays5',o14:'dotgrid',o15:'para4',o16:'para4',
+ p2:'angles20',p3:'angles20',p4:'folds',p5:'folds',p6:'folds',p9:'ang123'};
+
 /* ================= 像素图 ================= */
 const PAL={k:'#0c1124',o:'#ff8a2a',O:'#c45d12',g:'#b7c0d4',G:'#5d6680',c:'#44dcd3',w:'#ffffff',y:'#ffc531',r:'#ea4c3f'};
 const ROBOT=['................','.......yy.......','.......kk.......','....kkkkkkkk....','....kggggggk....','....kgccccgk....','....kgwccwgk....','....kggggggk....','..kkkkkkkkkkkk..','.kgkooooooookgk.','.kgkooyyyyookgk.','.kgkoyrrrryokgk.','.kkkooooooookkk.','....kOOkkOOk....','....kGGkkGGk....','...kkkkkkkkkk...'];
@@ -443,8 +631,10 @@ const S=Object.assign(blank(),load()||{});
 
 let LS=[], QMAP={};
 function build(){
- LS=BANK.map((l,i)=>({id:l.id,name:l.name,pg:l.pg,no:i+1,qs:l.qs.map((q,j)=>Object.assign({id:l.id+(j+1),lid:l.id},q))}));
- S.custom.forEach(c=>{let L=LS.find(x=>x.id===c.lid);if(!L){L={id:c.lid,name:c.lname||'家长添加',pg:'家长添加',no:LS.length+1,qs:[]};LS.push(L);}L.qs.push(Object.assign({},c.q,{id:c.id,lid:L.id}));});
+ const all=BANK.map(l=>Object.assign({},l,{sec:'wb'})).concat(GEN);
+ LS=all.map(l=>({id:l.id,name:l.name,pg:l.pg,sec:l.sec,grp:l.grp||'',qs:l.qs.map((q,j)=>Object.assign({id:l.id+(j+1),lid:l.id,g:FIGMAP[l.id+(j+1)]},q))}));
+ S.custom.forEach(c=>{let L=LS.find(x=>x.id===c.lid);if(!L){L={id:c.lid,name:c.lname||'家长添加',pg:'家长添加',sec:'wb',grp:'',qs:[]};LS.push(L);}L.qs.push(Object.assign({},c.q,{id:c.id,lid:L.id}));});
+ const cnt={};LS.forEach(L=>{cnt[L.sec]=(cnt[L.sec]||0)+1;L.no=cnt[L.sec];});
  QMAP={};LS.forEach(L=>L.qs.forEach(q=>{QMAP[q.id]=q;}));
 }
 
@@ -456,7 +646,8 @@ const fmt=t=>Number(t).toFixed(1);
 const short=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
 const totalQ=()=>LS.reduce((s,L)=>s+L.qs.length,0);
 const wrongList=()=>S.wrong.map(id=>QMAP[id]).filter(Boolean);
-const RN={c:'选择题',n:'填数题',z:'读数题'};
+const RN={c:'选择题',n:'填数题',z:'读数题',ca:'计算题',ew:'认单词',es:'拼单词'};
+const SECT={wb:'练习册任务',calc:'计算特训',eng:'单词挑战'};
 function norm(s){return String(s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s+/g,'').replace(/[（）()]/g,'').replace(/[，,；;]/g,'、').replace(/[－—–_~～]/g,'-').toLowerCase();}
 const UNITS=['平方千米','平方米','千米','厘米','千克','人次','年级','方阵','米','人','次','座','元','吨','本','条','度','°','秒','时','号','层','班','位','第','个'];
 function stripU(s){UNITS.forEach(u=>{s=s.split(u).join('');});return s;}
@@ -483,6 +674,7 @@ function numMatch(p,e,q){
  return false;
 }
 function checkAns(q,input){
+ if(q.en){const Lw=x=>String(x).toLowerCase().replace(/[^a-z]/g,'');const v=Lw(input);return !!v&&[].concat(q.a).map(Lw).indexOf(v)>=0;}
  const raw=norm(input);if(!raw)return false;
  if(q.t==='n'){const parts=raw.split('、').filter(Boolean),exp=[].concat(q.a);if(parts.length!==exp.length)return false;return parts.every((p,i)=>numMatch(p,exp[i],q));}
  return [].concat(q.a).map(norm).indexOf(raw)>=0;
@@ -494,7 +686,7 @@ function showAns(q){
  if(q.t==='n')return [].concat(q.a).join('、')+(q.u||'');
  return [].concat(q.a).join(' 或 ');
 }
-window.TZ={parseNum:parseNum,checkAns:checkAns,norm:norm};
+window.TZ={parseNum:parseNum,checkAns:checkAns,norm:norm,lessons:()=>LS,FIGMAP:FIGMAP,figHTML:k=>FIG[k]()};
 
 /* ================= 计时 ================= */
 const T={start:0,acc:0,run:false,iv:null};
@@ -519,7 +711,7 @@ const WPH=['周末多玩30分钟','去吃一次喜欢的餐厅','买一盒新积
 const HELP={n:'多个空的答案用“、”隔开。可以写成8万，也可以写成80000。',z:'写标准读法。几种写法都对时，用“|”隔开。',c:'填正确的是第几个选项，比如 2。',x:'几种写法都对时，用“|”隔开。',k:'填参考答案，检查时给家长看。'};
 
 /* ================= 视图 ================= */
-const V={screen:'home',prev:''};
+const V={screen:'home',prev:'',sec:'wb'};
 function cur(){return V.mode==='review'?QMAP[V.rid]:QMAP[V.queue[V.idx]];}
 function stageHTML(){return '<div class="stage" id="stage"><div class="f1">'+robot(112)+'</div><div class="f2">'+tank(112)+'</div><div class="sg"></div></div>';}
 
@@ -543,35 +735,37 @@ function vHome(){const wn=wrongList().length;
  return `<header class="top"><div class="who"><small>特攻队员</small><b>${esc(S.name||'特攻队员')}</b></div><div class="tools"><button class="btn stone sm" data-act="sound">音效${S.sound?'开':'关'}</button><button class="btn stone sm" data-act="parent">家长</button></div></header>
 <section class="hero"><div class="bot">${robot(118)}</div><div class="bubble">${pick(BUB)}</div><div class="ground"></div></section>
 <div class="starbar">${star(44)}<b class="big">${S.stars}</b><span>颗星星</span></div>
-<button class="btn gold xl" data-act="lessons">开始任务</button>
+<div class="secs">${[['wb','s1','练习册任务','练习册第1～25页'],['calc','s2','计算特训','加减乘除，从加法开始'],['eng','s3','单词挑战','四年级上册及以前的英语单词']].map(x=>{const qs=LS.filter(L=>L.sec===x[0]).reduce((a,L)=>a.concat(L.qs),[]),d=qs.filter(q=>S.st[q.id]==='ok').length;return `<button class="secb ${x[1]}" data-act="sec" data-s="${x[0]}"><b>${x[2]}</b><small>${x[3]}</small><span class="cnt">${d}/${qs.length}</span></button>`;}).join('')}</div>
 <div class="row2"><button class="btn stone" data-act="wrong">错题本${wn?` <span class="badge">${wn}</span>`:''}</button><button class="btn stone" data-act="records">纪录墙</button></div>
 <h2 class="h2">愿望补给箱</h2><div class="crates">${S.wishes.map(crate).join('')}</div>
 ${canStore?'':'<p class="warn">这个浏览器不能保存进度，关掉页面后记录会丢失。请换用 Safari、Chrome 或 Edge 打开。</p>'}`;}
 
-function vLessons(){return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">任务地图</b><span class="pill">${star(18)}${S.stars}</span></header>
-<div class="lessons">${LS.map(L=>{const done=L.qs.filter(q=>S.st[q.id]).length,all=L.qs.length;return `<button class="lesson ${done===all?'clear':''}" data-act="start" data-id="${L.id}"><span class="lno">第${L.no}关</span><span class="lname">${esc(L.name)}</span><span class="lpg">${esc(L.pg)}　${done}/${all}</span><span class="blocks">${L.qs.map(q=>`<i class="${S.st[q.id]||''}"></i>`).join('')}</span></button>`;}).join('')}</div>`;}
+function vLessons(){const sec=V.sec||'wb';let g='';
+ const items=LS.filter(L=>L.sec===sec).map(L=>{const done=L.qs.filter(q=>S.st[q.id]).length,all=L.qs.length;let h='';if(L.grp&&L.grp!==g){g=L.grp;h=`<h3 class="grp">${esc(g)}</h3>`;}
+  return h+`<button class="lesson ${done===all?'clear':''}" data-act="start" data-id="${L.id}"><span class="lno">第${L.no}关</span><span class="lname">${esc(L.name)}</span><span class="lpg">${esc(L.pg)}　${done}/${all}</span><span class="blocks">${L.qs.map(q=>`<i class="${S.st[q.id]||''}"></i>`).join('')}</span></button>`;}).join('');
+ return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">${SECT[sec]}</b><span class="pill">${star(18)}${S.stars}</span></header>${sec==='eng'?'<p class="muted" style="margin:12px 0 0">“认一认”是英译汉，“拼一拼”是汉译英。四上单词按2026年深圳四年级上册英语（沪教版）整理。</p>':''}<div class="lessons">${items}</div>`;}
 
 const keyCls=k=>k==='⌫'?'del':k==='清空'?'clr':k==='、'?'sep':'十百千万亿'.indexOf(k)>=0?'u':'';
 function padKeys(q){if(q.t==='z')return ['一','二','三','四','五','六','七','八','九','零','十','百','千','万','亿','清空','⌫'];
  const k=['1','2','3','4','5','6','7','8','9','0'];if(!q.d)k.push('万','亿');if(Array.isArray(q.a))k.push('、');k.push('清空','⌫');return k;}
 function ansUI(q){
- if(q.t==='c'){const sym=q.o.every(o=>o.length<=2),one=q.o.some(o=>o.length>11);
+ if(q.t==='c'){const sym=q.o.every(o=>o.length<=2&&!/[\u4e00-\u9fa5]/.test(o)),one=q.o.some(o=>o.length>11);
   return `<div class="opts ${sym?'sym':one?'one':''}">${q.o.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}">${sym?'':`<b>${'ABCDEF'[i]}</b>`}<span>${esc(o)}</span></button>`).join('')}</div>`;}
  if(q.t==='k')return `<div class="kbox"><p>在练习册上完成这道题。做好以后，请家长来检查。</p><button class="btn dia xl" data-act="kdone">我做好了，请家长检查</button></div>`;
- if(q.t==='x')return `<input id="tx" class="tinput" autocomplete="off" placeholder="在这里输入答案"><button class="btn gold xl" data-act="submit">提交答案</button>`;
+ if(q.t==='x')return `<input id="tx" class="tinput${q.en?' en':''}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${q.en?'在这里拼写英文':'在这里输入答案'}"><button class="btn gold xl" data-act="submit">提交答案</button>`;
  V.keys=padKeys(q);const list=q.t==='n'&&Array.isArray(q.a);
  return `<div class="disp ${q.t==='z'?'cn':''}"><span id="dv" data-ph="${list?'几个答案之间点“、”隔开':'点下面的按键输入答案'}"></span>${q.u?`<em>${q.u}</em>`:''}</div>
 <div class="pad">${V.keys.map(k=>`<button class="key ${keyCls(k)}" data-act="key" data-k="${k}">${k}</button>`).join('')}</div><button class="btn gold xl" data-act="submit">提交答案</button>`;}
 
 function vPlay(){const q=cur(),L=LS.find(x=>x.id===q.lid),rv=V.mode==='review';
- const pos=rv?'错题本':`${V.idx+1} / ${V.queue.length}`,rk=q.t==='x'?'n':q.t,rec=S.rec[rk],pb=S.best[q.id];
+ const pos=rv?'错题本':`${V.idx+1} / ${V.queue.length}`,rk=q.rk||(q.t==='x'?'n':q.t),rec=S.rec[rk],pb=S.best[q.id];
  const recTxt=rec?`${RN[rk]}纪录 ${fmt(rec.t)} 秒`:`还没有${RN[rk]}纪录，第一个就是你创造的`;
  return `<header class="hud"><button class="btn stone sm" data-act="quit">${rv?'返回':'退出'}</button><span class="hudmid"><b>${esc(L?L.name:'')}</b><span>${pos}</span></span><span class="pill">${star(18)}${S.stars}</span></header>
 ${q.t==='k'?'<div class="timer"></div>':`<div class="timer"><span id="tm">0.0</span><span class="sec">秒</span><small>${recTxt}${pb!==undefined?`；这题最好 ${fmt(pb)} 秒`:''}</small></div>`}
-<article class="qcard"><div class="qtag">${esc(q.p||(L?L.pg:''))}${!rv&&S.got[q.id]?'　已拿过星星，这次冲纪录':''}</div><div class="qtext">${esc(q.q)}</div></article>
+<article class="qcard"><div class="qtag">${esc(q.p||(L?L.pg:''))}${!rv&&S.got[q.id]?'　已拿过星星，这次冲纪录':''}</div><div class="qtext ${q.cls||''}">${esc(q.q)}</div>${q.say&&window.speechSynthesis?'<button class="btn dia sm say" data-act="say">听发音</button>':''}${q.g&&FIG[q.g]?`<div class="fig">${FIG[q.g]()}</div>`:''}</article>
 ${ansUI(q)}`;}
 
-function vClear(){const L=LS.find(x=>x.id===V.lid),nx=LS[LS.indexOf(L)+1];
+function vClear(){const L=LS.find(x=>x.id===V.lid),SL=LS.filter(x=>x.sec===L.sec),nx=SL[SL.indexOf(L)+1];
  return `<div class="center">${stageHTML()}<h1 class="title">第${L.no}关 完成！</h1><p class="praise">${esc(L.name)}</p><div class="plus">${star(44)}+${V.gain||0}</div><p class="muted">这次答对 ${V.ok||0} 题${V.bad?`，${V.bad} 题进了错题本`:''}。</p>
 <div class="row2"><button class="btn stone" data-act="home">回基地</button>${nx?`<button class="btn gold" data-act="start" data-id="${nx.id}">下一关</button>`:'<button class="btn gold" data-act="lessons">任务地图</button>'}</div></div>`;}
 
@@ -583,7 +777,7 @@ ${ws.length?`<p class="muted">把错题做对，就能把星星赢回来。</p><
 function vRecords(){const best=Object.keys(S.best).filter(id=>QMAP[id]).map(id=>[id,S.best[id]]).sort((a,b)=>a[1]-b[1]).slice(0,5);
  const okN=Object.keys(S.st).filter(id=>S.st[id]==='ok').length;
  return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">纪录墙</b><span class="pill">${star(18)}${S.stars}</span></header>
-<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快纪录</h2>${['c','n','z'].map(k=>`<div class="recrow"><span>${RN[k]}</span><b>${S.rec[k]?fmt(S.rec[k].t)+' 秒':'还没有'}</b></div>`).join('')}<p class="muted" style="font-size:15px;margin-bottom:0">第一次做对一道题时，用时比纪录还短，就算打破纪录。</p></div>
+<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快纪录</h2>${['c','n','z','ca','ew','es'].map(k=>`<div class="recrow"><span>${RN[k]}</span><b>${S.rec[k]?fmt(S.rec[k].t)+' 秒':'还没有'}</b></div>`).join('')}<p class="muted" style="font-size:15px;margin-bottom:0">第一次做对一道题时，用时比纪录还短，就算打破纪录。</p></div>
 <div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">战绩</h2><div class="recrow"><span>一共赢得星星</span><b>${S.earned} 颗</b></div><div class="recrow"><span>做对的题</span><b>${okN} 道</b></div><div class="recrow"><span>还在错题本里</span><b>${wrongList().length} 道</b></div><div class="recrow"><span>打开的补给箱</span><b>${S.wishes.filter(w=>w.done).length} 个</b></div></div>
 ${best.length?`<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快的五道题</h2>${best.map(b=>`<div class="recrow"><span>${esc(short(QMAP[b[0]].q,24))}</span><b>${fmt(b[1])} 秒</b></div>`).join('')}</div>`:''}`;}
 
@@ -591,7 +785,7 @@ function pWish(){return `<div class="panel form">${S.wishes.map((w,i)=>`<div cla
 <div class="tools" style="margin-top:8px">${S.wishes.length<6?'<button class="btn stone" data-act="wadd">添加愿望</button>':''}<button class="btn gold" data-act="wsave">保存愿望</button></div><p id="pmsg" class="msg"></p></div>`;}
 
 function pAdd(){const mine=S.custom.map(c=>{const L=LS.find(x=>x.id===c.lid);return `<div class="citem"><span><span class="lpg">${esc(L?L.name:'')}</span><br>${esc(short(c.q.q,40))}</span><button class="btn red sm" data-act="cdel" data-id="${c.id}">删除</button></div>`;}).join('');
- return `<div class="panel form"><label>放进哪一关<select id="f-l">${LS.map(L=>`<option value="${L.id}">第${L.no}关 ${esc(L.name)}</option>`).join('')}<option value="new">新建一关…</option></select></label>
+ return `<div class="panel form"><label>放进哪一关<select id="f-l">${LS.map(L=>`<option value="${L.id}">${SECT[L.sec]} 第${L.no}关 ${esc(L.name)}</option>`).join('')}<option value="new">新建一关…</option></select></label>
 <label id="f-nl-w" class="hidden">新关卡的名字<input id="f-nl" maxlength="16" placeholder="比如：第三单元 乘法"></label>
 <label>题目内容<textarea id="f-q" placeholder="照着练习册把题目写进来"></textarea></label>
 <label>题型<select id="f-t"><option value="n">填数字（自动判对错）</option><option value="z">读数，写汉字（自动判对错）</option><option value="c">选择题（自动判对错）</option><option value="x">填文字（自动判对错）</option><option value="k">画图或开放题（家长检查）</option></select></label>
@@ -601,7 +795,7 @@ function pAdd(){const mine=S.custom.map(c=>{const L=LS.find(x=>x.id===c.lid);ret
 <button class="btn gold xl" data-act="addq">加入题库</button><p id="f-msg" class="msg"></p></div>
 ${S.custom.length?`<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">家长添加的题</h2>${mine}</div>`:''}`;}
 
-function pKey(){return `<div class="akey">${LS.map(L=>`<details><summary>第${L.no}关 ${esc(L.name)}（做对 ${L.qs.filter(q=>S.st[q.id]==='ok').length}/${L.qs.length}）</summary><ol>${L.qs.map(q=>`<li><span class="mk ${S.st[q.id]||''}"></span><div><div>${esc(q.q)}</div><div class="ka">${q.t==='k'?'参考：':'答案：'}${esc(showAns(q))}</div></div></li>`).join('')}</ol></details>`).join('')}</div>`;}
+function pKey(){return `<div class="akey">${[['wb','练习册任务'],['calc','计算特训'],['eng','单词挑战']].map(sc=>`<h2 class="h2">${sc[1]}</h2>`+LS.filter(L=>L.sec===sc[0]).map(L=>`<details><summary>第${L.no}关 ${esc(L.name)}（做对 ${L.qs.filter(q=>S.st[q.id]==='ok').length}/${L.qs.length}）</summary><ol>${L.qs.map(q=>`<li><span class="mk ${S.st[q.id]||''}"></span><div><div>${esc(q.q)}</div><div class="ka">${q.t==='k'?'参考：':'答案：'}${esc(showAns(q))}</div></div></li>`).join('')}</ol></details>`).join('')).join('')}</div>`;}
 
 function pSet(){return `<div class="panel form"><label>孩子的代号<input id="ps-name" maxlength="10" value="${esc(S.name)}"></label><button class="btn stone" data-act="psname">保存代号</button>
 <hr class="sep"><label>新的家长密码（4位数字）<input id="ps-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn stone" data-act="pspin">修改密码</button>
@@ -632,7 +826,7 @@ function pinKey(k){sfx('tap');if(k==='⌫')PIN.buf=PIN.buf.slice(0,-1);else if(P
 /* ================= 答题流程 ================= */
 function startLesson(id){const L=LS.find(x=>x.id===id);if(!L)return;let q=L.qs.filter(x=>!S.st[x.id]).map(x=>x.id);
  if(!q.length)q=L.qs.map(x=>x.id);
- Object.assign(V,{lid:id,queue:q,idx:0,mode:'lesson',gain:0,ok:0,bad:0,streak:0,screen:'play'});startQ();}
+ Object.assign(V,{sec:L.sec,lid:id,queue:q,idx:0,mode:'lesson',gain:0,ok:0,bad:0,streak:0,screen:'play'});startQ();}
 function startQ(){V.inp='';V.locked=false;V.last='';render();const q=cur();if(q&&q.t!=='k')tStart();else tStop();const tx=$('#tx');if(tx)tx.focus();}
 function key(k){if(V.locked)return;sfx('tap');if(k==='⌫')V.inp=V.inp.slice(0,-1);else if(k==='清空')V.inp='';else if(V.inp.length<40)V.inp+=k;const d=$('#dv');if(d)d.textContent=V.inp;}
 function nudge(){const d=$('.disp')||$('#tx');if(!d)return;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}
@@ -640,7 +834,7 @@ function submit(choice){if(V.locked)return;const q=cur();if(!q)return;let ok,inp
  if(q.t==='c'){inp=q.o[choice];ok=choice===q.a;}
  else{inp=q.t==='x'?(($('#tx')||{}).value||''):V.inp;if(!norm(inp)){nudge();return;}ok=checkAns(q,inp);}
  V.last=inp;const t=tStop();result(q,ok,t);}
-function recCheck(q,t,fresh){if(q.t==='k')return null;const k=q.t==='x'?'n':q.t;let r=null;
+function recCheck(q,t,fresh){if(q.t==='k')return null;const k=q.rk||(q.t==='x'?'n':q.t);let r=null;
  if(fresh){const prev=S.rec[k];if(!prev){S.rec[k]={t:t,q:q.id};r={kind:'first',k:k,t:t};}else if(t<prev.t){S.rec[k]={t:t,q:q.id};r={kind:'break',k:k,t:t,prev:prev.t};}}
  const pb=S.best[q.id];if(pb===undefined||t<pb){if(pb!==undefined&&!r)r={kind:'self',k:k,t:t,prev:pb};S.best[q.id]=t;}
  return r;}
@@ -691,6 +885,8 @@ const ACT={
   if(list.length<5){$('#s-err').textContent='至少写5个愿望哦。';return;}S.wishes=list;save();V.screen='home';render();sfx('rec');},
  home(){tStop();V.screen='home';render();},
  lessons(){V.screen='lessons';render();},
+ sec(d){V.sec=d.s;V.screen='lessons';render();},
+ say(){const q=cur();if(!q||!q.say||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q.say);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}},
  start(d){closeOv();startLesson(d.id);},
  wrong(){V.screen='wrong';render();},
  records(){V.screen='records';render();},
