@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2646">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="作业突击">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>铁钻特攻队：作业突击战</title>
+<style>
+*{box-sizing:border-box}
+:root{--sky:#1b2646;--sky2:#283a66;--panel:#27335a;--panel2:#1d274a;--line:#0c1124;--ink:#f8f3e6;--muted:#b4bdd9;--grass:#5cc03b;--grass2:#3b8a25;--dirt:#82512a;--dirt2:#5e381b;--stone:#69728c;--stone2:#454d66;--gold:#ffc531;--dia:#44dcd3;--red:#ea4c3f;--orange:#ff8a2a;--dark:#1b1405;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%) fixed;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+#app{max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--line);border-radius:0;font-weight:800;font-size:17px;padding:11px 16px;color:var(--dark);background:var(--grass);box-shadow:inset -4px -4px 0 rgba(0,0,0,.22),inset 4px 4px 0 rgba(255,255,255,.28),0 5px 0 var(--line);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:active,.key:active,.opt:active,.lesson:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.gold{background:var(--gold)}.btn.stone{background:var(--stone);color:var(--ink)}.btn.dia{background:var(--dia)}.btn.red{background:var(--red);color:#fff}
+.btn.xl{width:100%;font-size:22px;padding:15px 16px}
+.btn.sm{font-size:15px;padding:7px 11px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.22),inset 3px 3px 0 rgba(255,255,255,.25),0 4px 0 var(--line)}
+.top,.hud{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ttl{font-size:20px;font-weight:900;text-shadow:2px 2px 0 var(--line)}
+.who{display:flex;flex-direction:column;line-height:1.2}.who small{color:var(--muted);font-size:13px;font-weight:700}.who b{font-size:22px;font-weight:900;text-shadow:2px 2px 0 var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.hero{position:relative;height:178px;margin:12px -16px 0;overflow:hidden;background:linear-gradient(180deg,#16203d,var(--sky2))}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1.2px,transparent 1.7px);background-size:46px 38px;opacity:.3}
+.ground{position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(var(--grass) 0 9px,var(--grass2) 9px 14px,transparent 14px),repeating-linear-gradient(90deg,var(--dirt) 0 26px,var(--dirt2) 26px 29px);border-top:3px solid var(--line)}
+.bot{position:absolute;left:18px;bottom:41px;animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.bubble{position:absolute;left:152px;right:14px;top:22px;background:var(--ink);color:var(--dark);border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:9px 12px;font-weight:700;font-size:16px;line-height:1.45}
+.bubble::before{content:"";position:absolute;left:-12px;top:20px;width:12px;height:12px;background:var(--ink);border:3px solid var(--line);border-right:0;border-top:0}
+.starbar{display:flex;align-items:center;gap:12px;margin:18px 0 14px}
+.big{font-size:48px;font-weight:900;line-height:1;text-shadow:3px 3px 0 var(--line);color:var(--gold)}
+.starbar span{color:var(--muted);font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.badge{background:var(--red);color:#fff;padding:0 7px;font-size:15px;border:2px solid var(--line)}
+.h2{font-size:22px;font-weight:900;margin:26px 0 12px;text-shadow:2px 2px 0 var(--line)}
+.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.crate{position:relative;background:repeating-linear-gradient(0deg,#9b6531 0 20px,#7a4c22 20px 23px);border:4px solid var(--line);box-shadow:inset 0 0 0 3px #c08a52,0 5px 0 var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:8px}
+.crate .wname{background:rgba(12,17,36,.85);padding:6px 8px;font-weight:800;line-height:1.35;min-height:3.1em}
+.bar{height:14px;background:var(--line);border:2px solid var(--line)}.bar i{display:block;height:100%;background:var(--gold)}
+.cost,.need{font-weight:800;font-size:15px;background:rgba(12,17,36,.85);padding:2px 8px;align-self:flex-start}
+.need{color:var(--muted)}
+.crate.ready{animation:glow 1s steps(2) infinite}
+@keyframes glow{50%{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 4px var(--gold),0 5px 0 var(--line)}}
+.crate.open{filter:saturate(.35) brightness(.8)}
+.stamp{align-self:flex-start;background:var(--grass);color:var(--dark);font-weight:900;padding:2px 8px;border:2px solid var(--line)}
+.warn{background:var(--red);color:#fff;padding:10px 12px;border:3px solid var(--line);margin-top:20px}
+.title{font-size:34px;font-weight:900;margin:10px 0 4px;color:var(--gold);text-shadow:4px 4px 0 var(--line);letter-spacing:.03em;line-height:1.25}
+.sub{color:var(--dia);font-weight:900;font-size:20px;margin:0 0 18px;text-shadow:2px 2px 0 var(--line)}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.lessons{margin-top:16px}
+.lesson{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:3px solid var(--line);box-shadow:inset 0 0 0 3px var(--stone2),0 5px 0 var(--line);padding:12px;margin-bottom:14px;cursor:pointer}
+.lno{grid-row:span 2;align-self:start;background:var(--orange);color:var(--dark);font-weight:900;padding:6px 8px;border:3px solid var(--line);white-space:nowrap}
+.lesson.clear .lno{background:var(--grass)}
+.lname{font-weight:900;font-size:19px}
+.lpg{color:var(--muted);font-size:14px;font-weight:700}
+.blocks{grid-column:2/4;display:flex;flex-wrap:wrap;gap:3px}
+.blocks i{width:11px;height:11px;background:var(--stone2);border:1px solid var(--line)}
+.blocks i.ok{background:var(--grass)}.blocks i.bad{background:var(--red)}
+.wlist .lesson{grid-template-columns:1fr auto}
+.wq{font-weight:700}
+.hudmid{display:flex;flex-direction:column;align-items:center;line-height:1.25;text-align:center;flex:1;min-width:0}
+.hudmid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hudmid span{color:var(--muted);font-size:14px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--line);padding:6px 10px;font-weight:900;color:var(--gold);white-space:nowrap}
+.timer{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:16px 0 10px;min-height:8px}
+#tm{font-size:42px;font-weight:900;color:var(--dia);font-variant-numeric:tabular-nums;text-shadow:3px 3px 0 var(--line);line-height:1}
+.sec{font-weight:800}
+.timer small{color:var(--muted);font-weight:700;font-size:14px;flex-basis:100%}
+.qcard{background:var(--ink);color:#1d1a14;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:14px 16px 16px}
+.qtag{display:inline-block;background:var(--panel);color:var(--ink);font-size:13px;font-weight:800;padding:2px 8px;margin-bottom:8px}
+.qtext{font-size:21px;line-height:1.65;font-weight:700;word-break:break-word}
+.disp{display:flex;align-items:center;gap:8px;min-height:64px;background:var(--line);border:3px solid var(--stone2);padding:8px 12px;margin:18px 0 12px;font-size:30px;font-weight:900;color:var(--gold);word-break:break-all;line-height:1.3}
+.disp.cn{font-size:24px}
+.disp em{font-style:normal;color:var(--ink)}
+#dv{flex:1}
+#dv:empty::before{content:attr(data-ph);color:var(--stone);font-size:16px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.key{font-size:24px;font-weight:900;padding:11px 0;background:var(--stone);color:var(--ink);border:3px solid var(--line);box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 3px 3px 0 rgba(255,255,255,.2),0 4px 0 var(--line);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.key.u{background:var(--orange);color:var(--dark)}.key.sep{background:var(--dia);color:var(--dark)}.key.del{background:var(--red);color:#fff}.key.clr{background:var(--stone2);font-size:17px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.opts.one{grid-template-columns:1fr}
+.opts.sym{grid-template-columns:repeat(3,1fr)}
+.opt{display:flex;gap:10px;align-items:baseline;text-align:left;font-size:19px;font-weight:800;padding:14px;background:var(--panel);color:var(--ink);border:3px solid var(--line);box-shadow:inset 0 0 0 3px var(--stone2),0 5px 0 var(--line);cursor:pointer;line-height:1.4}
+.opt b{color:var(--gold);flex:none}
+.opts.sym .opt{justify-content:center;font-size:40px;padding:10px}
+.tinput,.form input,.form select,.form textarea{width:100%;font:inherit;font-size:18px;padding:11px 12px;background:var(--ink);color:var(--dark);border:3px solid var(--line);border-radius:0;margin:6px 0 0}
+.tinput{margin:18px 0 14px;font-size:22px;font-weight:800}
+.kbox{margin-top:18px;background:var(--panel);border:3px solid var(--line);padding:14px;box-shadow:inset 0 0 0 3px var(--stone2)}
+.kbox p{margin:0 0 14px;font-weight:700}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,9,22,.82);padding:18px;z-index:20}
+#ov.show{display:flex}
+.modal{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:4px solid var(--line);box-shadow:8px 8px 0 var(--line),inset 0 0 0 3px var(--stone2);padding:20px;text-align:center}
+.modal h2{font-size:28px;font-weight:900;margin:8px 0;text-shadow:3px 3px 0 var(--line)}
+.modal p{margin:8px 0}
+.modal .btn.xl{margin-top:14px}
+.plus{display:flex;align-items:center;justify-content:center;gap:10px;font-size:56px;font-weight:900;color:var(--gold);text-shadow:4px 4px 0 var(--line);animation:pop .45s steps(4)}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.recnote{background:var(--panel2);border:3px solid var(--dia);padding:8px 10px;font-weight:800;color:var(--dia)}
+.streak{font-weight:900;color:var(--orange);font-size:20px}
+.praise{font-weight:800;font-size:19px}
+.hint{background:var(--panel2);border-left:6px solid var(--dia);text-align:left;padding:10px 12px;margin:12px 0;line-height:1.6}
+.stage{position:relative;height:150px;margin:0 0 8px;background:linear-gradient(180deg,#16203d,var(--sky2));border:3px solid var(--line);overflow:hidden}
+.stage .sg{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(var(--grass) 0 7px,var(--grass2) 7px 10px,var(--dirt) 10px)}
+.stage .f1,.stage .f2{position:absolute;bottom:18px;left:50%;margin-left:-56px;line-height:0}
+.stage .f2{opacity:0}
+.stage.go .f1{animation:flick .6s steps(6) forwards}
+.stage.go .f2{animation:show .2s .55s steps(2) forwards,drive 1.6s .75s steps(16) infinite}
+@keyframes flick{0%,33%,66%{opacity:1;transform:scale(1)}16%,50%,83%{opacity:.2;transform:scale(1.15)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes show{to{opacity:1}}
+@keyframes drive{0%{transform:translateX(-170px)}100%{transform:translateX(170px)}}
+.rec-title{font-size:44px;font-weight:900;color:var(--gold);text-shadow:4px 4px 0 var(--line),-2px -2px 0 var(--orange);animation:pop .5s steps(4)}
+.cf{position:fixed;top:-16px;width:12px;height:12px;z-index:40;pointer-events:none;border:2px solid rgba(0,0,0,.35);animation:fall var(--d) linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--r))}}
+.dots{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.dots i{width:22px;height:22px;border:3px solid var(--ink)}
+.dots i.on{background:var(--gold)}
+.shake{animation:shake .3s steps(6)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.panel{background:var(--panel);border:3px solid var(--line);box-shadow:inset 0 0 0 3px var(--stone2),0 5px 0 var(--line);padding:16px}
+.form label{display:block;margin:0 0 14px;font-weight:800}
+.form textarea{min-height:84px;resize:vertical}
+.err{color:#ffb3ab;font-weight:800;min-height:1.5em}
+.msg{font-weight:800;min-height:1.5em}.msg.ok{color:var(--grass)}.msg.err{color:#ffb3ab}
+.wrow{display:grid;grid-template-columns:30px 1fr 86px;gap:8px;align-items:center;margin:0 0 10px}
+.wno{font-weight:900;color:var(--gold);text-align:center}
+.form .wrow input{margin:0}
+.wtools{grid-column:2/4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tagdone{background:var(--grass);color:var(--dark);font-weight:900;padding:2px 8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tab{background:var(--stone);color:var(--ink)}.tab.on{background:var(--gold);color:var(--dark)}
+.akey details{background:var(--panel);border:3px solid var(--line);margin-bottom:10px}
+.akey summary{padding:12px;font-weight:900;cursor:pointer}
+.akey ol{list-style:none;margin:0;padding:0 12px 6px}
+.akey li{display:flex;gap:10px;padding:10px 0;border-top:2px solid var(--panel2)}
+.mk{flex:none;width:14px;height:14px;margin-top:6px;background:var(--stone2);border:2px solid var(--line)}
+.mk.ok{background:var(--grass)}.mk.bad{background:var(--red)}
+.ka{color:var(--gold);font-weight:800}
+.citem{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:2px solid var(--panel2)}
+.recrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:2px solid var(--panel2);font-weight:800}
+.recrow b{color:var(--dia);white-space:nowrap}
+hr.sep{border:0;border-top:3px solid var(--line);margin:18px 0}
+.hidden{display:none!important}
+@media (min-width:600px){.qtext{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stage.go .f1{opacity:0}.stage.go .f2{opacity:1}.cf{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="ov" role="dialog" aria-modal="true"></div>
+<script>
+(function(){
+'use strict';
+
+/* ================= 题库：北师大版四年级上册练习册 第1～25页 ================= */
+const CMP=['＞','＜','＝'];
+const EX=['精确数','近似数'];
+const ANG=['锐角','直角','钝角','平角','周角'];
+const READ4=['七亿三千零八十万零二百一十','七千三百八十二万一千','七十亿零三百零八万零二十一','七千三百八十万零二百一十'];
+const LINK6=['760万','530亿','60亿','301万','76万','53亿'];
+const CODE4=['图书','中国','出版社','校验码'];
+const LN3=['①④','③⑥','②⑤'];
+const LINE3=['线段','射线','直线'];
+const PTS=['PA','PB','PC','PD','PE'];
+const PAR=['平行（画//）','不平行（画×）'];
+const H=(t,q,a,o)=>Object.assign({t:t,q:q,a:a},o||{});
+const N=(q,a,o)=>H('n',q,a,o);
+const C=(q,opts,a,o)=>H('c',q,a,Object.assign({o:opts},o||{}));
+const Z=(q,a,o)=>H('z',q,[].concat(a),o);
+const X=(q,a,o)=>H('x',q,[].concat(a),o);
+const K=(q,s,o)=>H('k',q,null,Object.assign({s:s},o||{}));
+
+const BANK=[
+{id:'a',name:'数说祖国',pg:'第1页',qs:[
+ N('把“七亿七千零一十四万六千八百”写成数字。',770146800,{d:1,p:'第1页',h:'先分级：亿级是7，万级是7014，个级是6800。'}),
+ N('把“四十六亿零一百万”写成数字。',4601000000,{d:1,p:'第1页',h:'亿级46，万级0100，个级0000。'}),
+ N('把“二亿六千万”写成数字。',260000000,{d:1,p:'第1页'}),
+ N('把“三百二十一亿三千万”写成数字。',32130000000,{d:1,p:'第1页',h:'亿级321，万级3000，个级0000。'}),
+ K('第1页(2)：从书上的信息中选一个数，用自己喜欢的方式（计数器、数位表、画图）表示出来。','读、写都正确，表示方法合理即可。',{p:'第1页'}),
+ K('第1页拓展：查一个你最感兴趣的“万以上”的大数，记录下来。','开放题：写出一个真实的大数，能正确读出来即可。',{p:'第1页 拓展'})
+]},
+{id:'b',name:'十万有多大',pg:'第2～3页',qs:[
+ N('数一数，第2页第1题的图中一共有多少个小正方体？',23644,{p:'第2页 第1题',h:'大方块是1000个，薄片是100个，长条是10个，单独的小方块是1个。分别数出各有几个。'}),
+ K('在计数器上画出这个数。','万位2颗、千位3颗、百位6颗、十位4颗、个位4颗。',{p:'第2页 第1题'}),
+ N('第2页第2题：计数器万位上的珠子表示（　）。',60000,{p:'第2页 第2题',s:'6万（6个万）',h:'万位上有几颗珠子，就表示几个万。'}),
+ N('千位上的珠子表示（　）。',3000,{p:'第2页 第2题',s:'3千（3个千）'}),
+ N('一个一个地数，七万九千九百九十八后面连续的五个数是？（用“、”隔开）',[79999,80000,80001,80002,80003],{p:'第2页 第3题',s:'七万九千九百九十九、八万、八万零一、八万零二、八万零三',h:'七万九千九百九十九再加1，个位满十向前进一，一直进到万位，就变成八万。'}),
+ N('一千一千地数，从九万七千数到十万，接下来依次是？（用“、”隔开，写到十万）',[98000,99000,100000],{p:'第2页 第3题',s:'九万八千、九万九千、十万'}),
+ N('一万一万地数，从三万数到十万，一共数了（　）次。',7,{p:'第2页 第3题',h:'四万、五万、六万……十万，数一数有几个。'}),
+ N('计数器的万位上拨3颗珠子，千位上拨2颗，这个数是（　）。',32000,{p:'第3页 第1题'}),
+ N('再加上8个千，结果是（　）。',40000,{p:'第3页 第1题',h:'2个千加8个千是10个千，10个千就是1个万。'}),
+ N('约8万名观众，每100人站一个方阵，（　）个方阵的人数是一万。',100,{p:'第3页 第2题'}),
+ N('八万人一共站了（　）个方阵。',800,{p:'第3页 第2题',h:'一万人是100个方阵，八万人呢？'}),
+ N('走1000步大约是500米，走一万步大约是（　）米。',5000,{p:'第3页 第3题',h:'一万步是1000步的10倍。'}),
+ N('走十万步大约是（　）米。',50000,{p:'第3页 第3题',h:'十万步是一万步的10倍。'}),
+ N('一所学校大约有1000人，十万人大约相当于（　）个这样的学校。',100,{p:'第3页 第3题'}),
+ N('一座体育馆大约能坐2000人，（　）座这样的体育馆大约能坐十万人。',50,{p:'第3页 第3题',h:'10座这样的体育馆能坐两万人，十万里有几个两万？'})
+]},
+{id:'c',name:'认识更大的数',pg:'第4页',qs:[
+ N('第4页第1题的数轴：十亿、（　）、（　）、四十亿、（　）、六十亿、七十亿、（　）、九十亿、（　）。按顺序填出5个空。（用“、”隔开）',[2e9,3e9,5e9,8e9,1e10],{p:'第4页 第1题',s:'二十亿、三十亿、五十亿、八十亿、一百亿',h:'每一格增加十亿。'}),
+ C('数位顺序表中，亿级的四个数位从左往右依次是？',['千亿位、百亿位、十亿位、亿位','亿位、十亿位、百亿位、千亿位','千万位、百万位、十万位、亿位'],0,{p:'第4页 第2题'}),
+ C('万级的四个数位从左往右依次是？',['万位、十万位、百万位、千万位','千万位、百万位、十万位、万位','千位、百位、十位、万位'],1,{p:'第4页 第2题'}),
+ C('百万位的计数单位是？',['百万位','百万','十万'],1,{p:'第4页 第2题',h:'数位后面带“位”字，计数单位不带。'}),
+ C('个位的计数单位是？',['个','一','十'],1,{p:'第4页 第2题',h:'个位上的1表示1个“一”。'}),
+ N('2015年“双十一”交易额约九百一十二亿元，写成数字是（　）元。',91200000000,{d:1,p:'第4页 拓展'}),
+ N('2023年约九千二百三十五亿元，写成数字是（　）元。',923500000000,{d:1,p:'第4页 拓展'}),
+ K('在计数器上画出2015年和2023年的交易额。','2015年（912亿）：百亿位9颗、十亿位1颗、亿位2颗。2023年（9235亿）：千亿位9颗、百亿位2颗、十亿位3颗、亿位5颗。',{p:'第4页 拓展'})
+]},
+{id:'d',name:'人口普查',pg:'第5～6页',qs:[
+ Z('地球赤道周长约40075000米，这个数读作？','四千零七万五千',{p:'第5页 第1题',h:'先分级：4007｜5000，万级中间的0要读。'}),
+ Z('2023年我国粮食产量约695410000吨，这个数读作？','六亿九千五百四十一万',{p:'第5页 第1题',h:'6｜9541｜0000，每级末尾的0不读。'}),
+ N('写出这个数：二亿九千九百七十九万二千四百五十八',299792458,{d:1,p:'第5页 第2题'}),
+ N('写出这个数：六千七百二十万零五十',67200050,{d:1,p:'第5页 第2题',h:'万级是6720，个级要写成0050。'}),
+ C('7003080021 读作？',READ4,2,{p:'第5页 第3题'}),
+ C('73800210 读作？',READ4,3,{p:'第5页 第3题'}),
+ C('730800210 读作？',READ4,0,{p:'第5页 第3题'}),
+ C('73821000 读作？',READ4,1,{p:'第5页 第3题'}),
+ N('一个数由12个亿、308个万、456个一组成，这个数写作（　）。',1203080456,{d:1,p:'第6页 第1题',h:'亿级写12，万级写0308，个级写0456。'}),
+ N('这个数是一个（　）位数。',10,{p:'第6页 第1题'}),
+ N('妙想划掉了9693869000中的两个数字，得到的数读作“九千六百九十三万九千”。她划掉的是从右往左数第（　）位和第（　）位上的数字。（用“、”隔开）',[5,6],{p:'第6页 第2题',h:'先把“九千六百九十三万九千”写成数字，再和原来的数一位一位比。'}),
+ N('月球与地球的平均距离是一个六位数，这个数是多少千米？',384400,{d:1,p:'第6页 第3题',h:'最高位3在十万位；万位比3多5；十位、个位是0；再用“数字和是19”算出千位和百位。'}),
+ K('把月地距离写进第6页的数位顺序表。','十万位3、万位8、千位4、百位4、十位0、个位0。',{p:'第6页 第3题'})
+]},
+{id:'e',name:'大豆产量',pg:'第7～8页',qs:[
+ C('在○里填符号：24000 ○ 24万',CMP,1,{p:'第7页 第1题',h:'24万是240000。'}),
+ C('780000 ○ 78万',CMP,2,{p:'第7页 第1题'}),
+ C('6900000 ○ 690000',CMP,0,{p:'第7页 第1题',h:'先比位数，位数多的数大。'}),
+ C('1502300 ○ 1502400',CMP,1,{p:'第7页 第1题'}),
+ C('1090000 ○ 990000',CMP,0,{p:'第7页 第1题'}),
+ C('399900000 ○ 4亿',CMP,1,{p:'第7页 第1题'}),
+ N('640000 =（　）万',64,{u:'万',p:'第7页 第2题',h:'改写成以“万”为单位，就是去掉末尾的4个0。'}),
+ N('19800000 =（　）万',1980,{u:'万',p:'第7页 第2题'}),
+ N('46900000000 =（　）亿',469,{u:'亿',p:'第7页 第2题',h:'改写成以“亿”为单位，就是去掉末尾的8个0。'}),
+ N('20800000000 =（　）亿',208,{u:'亿',p:'第7页 第2题'}),
+ C('连一连：3010000 和哪个数相等？',LINK6,3,{p:'第7页 第3题'}),
+ C('7600000 和哪个数相等？',LINK6,0,{p:'第7页 第3题'}),
+ C('5300000000 和哪个数相等？',LINK6,5,{p:'第7页 第3题'}),
+ C('6000000000 和哪个数相等？',LINK6,2,{p:'第7页 第3题'}),
+ N('630万、580万、770万、810万，按从大到小的顺序排列。（用“、”隔开）',[8100000,7700000,6300000,5800000],{p:'第7页 第4题',s:'810万、770万、630万、580万'}),
+ K('在第7页的数线上标出630万、580万、770万、810万。','按刻度标：580万在600万左边一点，630万在600万右边一点，770万在700万右边，810万在800万右边一点。',{p:'第7页 第4题'}),
+ N('深中通道总投资约44700000000元，合（　）亿元。',447,{u:'亿',p:'第8页 第1题'}),
+ N('31550000 =（　）万',3155,{u:'万',p:'第8页 第1题'}),
+ N('1700000000 =（　）亿',17,{u:'亿',p:'第8页 第1题'}),
+ N('长江约6300000米，等于（　）万米。',630,{u:'万',p:'第8页 第2题'}),
+ N('黄河约5460000米，等于（　）万米。',546,{u:'万',p:'第8页 第2题'}),
+ N('尼罗河约6650000米，等于（　）万米。',665,{u:'万',p:'第8页 第2题'}),
+ N('密西西比河约6260000米，等于（　）万米。',626,{u:'万',p:'第8页 第2题'}),
+ C('四条河按长度从小到大排列，正确的是？',['黄河＜密西西比河＜长江＜尼罗河','黄河＜长江＜密西西比河＜尼罗河','密西西比河＜黄河＜长江＜尼罗河'],0,{p:'第8页 第2题'}),
+ C('第8页第3题：把点按数的大小从小到大连起来，是什么图案？',['小鸟','飞机','五角星','小船'],1,{p:'第8页 第3题',h:'先把每个数都写成数字，从最小的“4万零八百”开始连。'})
+]},
+{id:'f',name:'国庆庆典',pg:'第9～10页',qs:[
+ N('小朋友身高110厘米，门大约高（　）厘米。',220,{r:[200,230],s:'约220',p:'第9页 第1题',h:'门大约是小朋友身高的2倍。'}),
+ N('秤上的苹果重（　）千克。',2,{p:'第9页 第1题'}),
+ N('钟面上大约是（　）时。',10,{p:'第9页 第1题'}),
+ C('“近8700名志愿者”中的8700是？',EX,1,{p:'第9页 第2题',h:'看数的前后有没有“近、约、余、多”这样的字。'}),
+ C('“吸引了3942名运动员”中的3942是？',EX,0,{p:'第9页 第2题'}),
+ C('“500余个志愿服务站”中的500是？',EX,1,{p:'第9页 第2题'}),
+ C('“224个航空箱”中的224是？',EX,0,{p:'第9页 第2题'}),
+ C('“总重量约22吨”中的22是？',EX,1,{p:'第9页 第2题'}),
+ N('深圳市人口17560061人，四舍五入到万位约是（　）万人。',1756,{u:'万',p:'第9页 第3题',h:'看万位后面的千位：小于5就舍去，大于或等于5就向万位进1。'}),
+ N('广东省人口126012510人，四舍五入到亿位约是（　）亿人。',1,{u:'亿',p:'第9页 第3题',h:'看亿位后面的千万位。'}),
+ K('在第9页的数线上标出两个人口数的大致位置。','17560061在1756万旁边、略靠右；126012510在1亿和2亿之间，离1亿更近。',{p:'第9页 第3题'}),
+ C('“面积约121600平方米，藏书1428万余册，接待读者近685万人次，举办活动3118场次。”其中的精确数是？',['121600','1428万','685万','3118'],3,{p:'第10页 第1题'}),
+ C('第10页的数线上，点B表示的数更接近？',['71488','74300','75500','74900'],1,{p:'第10页 第1题',h:'7万到8万之间平均分成5格，每格是2000。'}),
+ N('3102000000改写成以“万”作单位的数是（　）万。',310200,{u:'万',p:'第10页 第2题'}),
+ N('把3102000000四舍五入到亿位约是（　）亿。',31,{u:'亿',p:'第10页 第2题'}),
+ N('平均每日游客数四舍五入后约是5万人，这个数最小是（　）。',45000,{p:'第10页 第3题',h:'千位是5、6、7、8、9的四万多，会“入”成5万。'}),
+ N('这个数最大是（　）。',54999,{p:'第10页 第3题',h:'千位是0～4的五万多，会“舍”成5万。'}),
+ K('在第10页的数线上标出平均每日游客数量的大概范围。','从45000到54999，也就是4万5千到5万5千之间（不到5万5千）。',{p:'第10页 第3题'})
+]},
+{id:'g',name:'从结绳计数说起',pg:'第11～12页',qs:[
+ C('与20000相邻的两个自然数是？',['199999和200001','19990和20010','19999和20001','19998和19999'],2,{p:'第11页 第1题',h:'相邻就是比它少1和比它多1的数。'}),
+ C('下面说法正确的是？',['自然数有最大的，也有最小的','0是最小的自然数','自然数的计数单位只有“一”','0不是自然数'],1,{p:'第11页 第1题'}),
+ N('第11页第2题：第2个算盘表示的数是（　）。',4071,{d:1,p:'第11页 第2题',h:'上面1颗珠子表示5，下面1颗表示1；只有靠着横梁的珠子才算数。'}),
+ N('第3个算盘表示的数是（　）。',25000,{d:1,p:'第11页 第2题'}),
+ N('第4个算盘表示的数是（　）。',70081,{d:1,p:'第11页 第2题'}),
+ N('按规律填数：3095，3096，3097，（　），（　），（　）（用“、”隔开）',[3098,3099,3100],{p:'第11页 第3题'}),
+ N('按规律填数：68360，69360，（　），（　），72360（用“、”隔开）',[70360,71360],{p:'第11页 第3题',h:'每次增加1000。'}),
+ C('872301046中的“8”在（　）上。',['千万位','亿位','十亿位'],1,{p:'第11页 第3题',h:'从右往左数，四位一级。'}),
+ N('872301046中的“8”表示（　）。',800000000,{p:'第11页 第3题',s:'8个亿',h:'可以写“8个亿”，也可以写成数字。'}),
+ C('230874中的“8”在（　）上。',['千位','百位','十位'],1,{p:'第11页 第3题'}),
+ N('230874中的“8”表示（　）。',800,{p:'第11页 第3题',s:'8个百'}),
+ C('186092中的“8”在（　）上。',['十万位','万位','千位'],1,{p:'第11页 第3题'}),
+ N('186092中的“8”表示（　）。',80000,{p:'第11页 第3题',s:'8个万'}),
+ N('第12页第1题(1)：左边这组算筹表示的数是（　）。',7326,{d:1,p:'第12页 第1题',h:'从左往右是千位（横式）、百位（纵式）、十位（横式）、个位（纵式）。一竖站在两横上，是横式的7。'}),
+ N('右边这组算筹表示的数是（　）。',903,{d:1,p:'第12页 第1题',h:'两组都是纵式，中间空着一位，空位表示0。'}),
+ K('用算筹表示36和4158。','36：十位用横式三横，个位用纵式6（T）。4158：千位横式四横，百位纵式一竖，十位横式五横，个位纵式8（T下面三竖）。',{p:'第12页 第1题'}),
+ N('第12页第2题：第三幅图表示的数写作（　）。',24231,{d:1,p:'第12页 第2题',h:'△表示万位，○表示千位，■表示百位，♥表示十位，☾表示个位。'})
+]},
+{id:'h',name:'整理与复习',pg:'第13～14页',qs:[
+ N('第13页第1题：算盘上的数写作（　）。',30690,{d:1,p:'第13页 第1题'}),
+ Z('算盘上的数读作？','三万零六百九十',{p:'第13页 第1题'}),
+ N('计数器上的数写作（　）。',33152400104,{d:1,p:'第13页 第1题',h:'从千亿位开始，一位一位数珠子，没有珠子的写0。'}),
+ Z('计数器上的数读作？','三百三十一亿五千二百四十万零一百零四',{p:'第13页 第1题',h:'331｜5240｜0104，个级开头的0要读一个“零”。'}),
+ N('46080000 =（　）万',4608,{u:'万',p:'第13页 第2题'}),
+ N('24350000 =（　）万',2435,{u:'万',p:'第13页 第2题'}),
+ N('50900000000 =（　）亿',509,{u:'亿',p:'第13页 第2题'}),
+ N('82000000000 =（　）亿',820,{u:'亿',p:'第13页 第2题'}),
+ N('5620210 ≈（　）万',562,{u:'万',p:'第13页 第3题',h:'看千位：千位是0，舍去。'}),
+ N('85679 ≈（　）万',9,{u:'万',p:'第13页 第3题',h:'千位是5，要向万位进1。'}),
+ N('490000000 ≈（　）亿',5,{u:'亿',p:'第13页 第3题'}),
+ N('72560325634 ≈（　）亿',726,{u:'亿',p:'第13页 第3题',h:'先分级：725｜6032｜5634，再看千万位。'}),
+ N('最大的六位数是（　）。',999999,{d:1,p:'第13页 第4题'}),
+ N('最小的七位数是（　）。',1000000,{d:1,p:'第13页 第4题'}),
+ N('最大的六位数和最小的七位数相差（　）。',1,{p:'第13页 第4题'}),
+ N('10个一千是（　）。',10000,{p:'第13页 第4题',s:'一万'}),
+ N('（　）个一万是十万。',10,{p:'第13页 第4题'}),
+ N('10个一千万是（　）。',100000000,{p:'第13页 第4题',s:'一亿'}),
+ Z('3521200读作？','三百五十二万一千二百',{p:'第13页 第4题'}),
+ N('3521200是一个（　）位数。',7,{p:'第13页 第4题'}),
+ C('3521200的最高位是（　）。',['千万位','百万位','十万位'],1,{p:'第13页 第4题'}),
+ N('3521200四舍五入到万位是（　）。',3520000,{p:'第13页 第4题',s:'352万',h:'看千位上的1。'}),
+ C('下面画横线的数中，属于精确数的是？',['陆地总面积约为960万平方千米','一袋大米约有100万粒','我们学校一共有1425人','图书馆现有藏书3万余册'],2,{p:'第14页 第1题'}),
+ C('下面说法不正确的是？',['0是自然数','个位、十位、百位、千位……都是计数单位','千万与亿两个计数单位之间的进率是10','自然数有无数个'],1,{p:'第14页 第1题',h:'个位、十位是“数位”；个、十、百才是“计数单位”。'}),
+ N('16724309 ＞ 16□31000，□里最大能填几？',6,{p:'第14页 第2题',h:'前两位一样。如果□填7，16731000就比16724309大了。'}),
+ N('76430850 ＞ □9432100，□里最大能填几？',6,{p:'第14页 第2题'}),
+ N('13□000 ≈ 14万，□里最小能填几？',5,{p:'第14页 第2题',h:'要“入”上去才能变成14万。'}),
+ N('709□8010000 ≈ 709亿，□里最小能填几？',0,{p:'第14页 第2题'}),
+ N('用0、0、0、2、3、7、9七张卡片组成最大的七位数。',9732000,{d:1,p:'第14页 第3题'}),
+ N('只读一个零的最大七位数是（　）。',9730200,{d:1,p:'第14页 第3题',h:'0放在一级的中间才会读出来，放在每一级末尾不读。'}),
+ N('一个零也不读的最小七位数是（　）。',2003790,{d:1,p:'第14页 第3题',h:'最高位用最小的2，让0都待在每一级的末尾。'}),
+ N('最接近370万的数是（　）。',3700029,{d:1,p:'第14页 第3题'})
+]},
+{id:'i',name:'生活中的编码',pg:'第15页',qs:[
+ C('图书条形码前三位“978”表示？',CODE4,0,{p:'第15页 第1题'}),
+ C('第4位“7”表示？',CODE4,1,{p:'第15页 第1题'}),
+ C('第5～7位“107”表示？',CODE4,2,{p:'第15页 第1题'}),
+ C('最后一位“6”表示？',CODE4,3,{p:'第15页 第1题'}),
+ N('“G-6-2-304/2”表示《三国演义》在（　）号书架第（　）层，序号为（　），共有（　）本。（用“、”隔开）',[6,2,304,2],{p:'第15页 第2题',h:'照着“7-3-155/5”的例子，一段一段对应。'}),
+ K('拓展：做“编码小侦探”，找一类数字编码，查资料把每部分的含义记下来。','开放题：例如邮政编码、车牌号、商品条形码，每部分含义写清楚即可。',{p:'第15页 拓展'})
+]},
+{id:'j',name:'编码的奥秘',pg:'第16～17页',qs:[
+ N('身份证号码的第（　）位数字表示性别。',17,{p:'第16页 第1题'}),
+ C('第17位是单数表示？',['男','女'],0,{p:'第16页 第1题'}),
+ C('奇思身份证号后十二位是201601129513，显示正确的是？',['2016年11月29日，女','2016年11月29日，男','2016年1月12日，女','2016年1月12日，男'],3,{p:'第16页 第2题',h:'后十二位的前8位是出生日期；倒数第2位是性别码。'}),
+ X('星期四的第28个快递，在第2个货柜的第1层，取件码是什么？（照“5-4-3015”的格式写）','2-1-4028',{p:'第16页 拓展',h:'“5-4-3015”：5是第5个货柜，4是第4层，3是星期三，015是第15个。'}),
+ N('小泽身份证号码的地址码是（　）。',654201,{d:1,p:'第16页 拓展',h:'地址码是身份证号码的前6位。'}),
+ K('654201表示哪里？你自己的地址码是多少、表示哪里？','654201：新疆维吾尔自治区塔城地区塔城市。孩子自己的地址码看身份证前6位。',{p:'第16页 拓展'}),
+ N('学号规则是“入学年份(4位)+班级(2位)+顺序号(3位)”。小华2023年入学、6班、第21位，学号是（　）。',202306021,{d:1,p:'第17页',h:'班级不够2位前面补0，顺序号不够3位前面补0。'}),
+ K('拓展：至少选三种信息，给班级图书角设计编码方案。','开放题：例如“书架层号+图书类别+序号”，规则说清楚、编码不重复即可。',{p:'第17页 拓展'})
+]},
+{id:'k',name:'选手编码交流会',pg:'第18页',qs:[
+ C('三种选手编码方案中，你认为最合理的是？',['方案一','方案二','方案三'],2,{p:'第18页',h:'360名同学来自6个年级、24个班，哪种编码能一眼看出年级和班级？'}),
+ N('号码为51218的选手是（　）年级（　）班第（　）位报名的同学。（用“、”隔开）',[5,12,18],{p:'第18页 拓展'}),
+ N('二年级7班第24位报名的同学，号码是（　）。',20724,{d:1,p:'第18页 拓展'}),
+ C('号码为30609和30909的两位选手在同一个班级吗？',['在同一个班','不在同一个班'],1,{p:'第18页 拓展',h:'第2、3位表示班级，一个是06，一个是09。'}),
+ K('如果还要考虑性别，你建议怎样编码？举例说明。','开放题：例如在末尾加1位性别码（1表示男、2表示女），403051就是四年级3班第5位、男生。',{p:'第18页 拓展'})
+]},
+{id:'l',name:'线的认识',pg:'第19页',qs:[
+ C('第19页第1题，线段是哪两个？',LN3,0,{p:'第19页 第1题',h:'线段两头都有端点。'}),
+ C('射线是哪两个？',LN3,1,{p:'第19页 第1题',h:'射线只有一个端点。'}),
+ C('直线是哪两个？',LN3,2,{p:'第19页 第1题'}),
+ N('线段有（　）个端点。',2,{p:'第19页 第2题'}),
+ N('射线有（　）个端点。',1,{p:'第19页 第2题'}),
+ C('（　）没有端点。',LINE3,2,{p:'第19页 第2题'}),
+ C('（　）可以向两个方向无限延伸。',LINE3,2,{p:'第19页 第2题'}),
+ C('（　）只可以向一个方向无限延伸。',LINE3,1,{p:'第19页 第2题'}),
+ C('过一点可以画（　）条直线。',['1','2','无数'],2,{p:'第19页 第2题'}),
+ N('过两点只能画（　）条直线。',1,{p:'第19页 第2题'}),
+ N('第19页拓展1：图中一共有（　）条线段。',6,{p:'第19页 拓展',s:'6条：AB、AC、AD、BC、BD、CD',h:'从A出发能连3条，从B出发还有2条新的，再看C。'}),
+ N('图中一共有（　）条射线。',8,{p:'第19页 拓展',h:'每个点都可以向左、向右各引出1条射线。'}),
+ K('过A、B两点画直线，并以B为端点画一条2厘米的线段BC。','直线穿过A、B，两头不画端点；BC用尺子量准2厘米。',{p:'第19页 拓展'})
+]},
+{id:'m',name:'相交与垂直',pg:'第20页',qs:[
+ K('在三幅图中各描出一组互相垂直的线段。','例如书架的竖边和横格、黑板的长边和宽边、窗框的竖边和横边。',{p:'第20页 第1题'}),
+ K('过点A分别画出两条直线的垂线。','用三角尺的一条直角边贴住直线，另一条直角边过A点画线。',{p:'第20页 第2题'}),
+ C('P点与线段AE上各点的连线中，最短的是？',PTS,3,{p:'第20页 拓展',h:'垂直线段最短。'}),
+ C('最长的是？',PTS,0,{p:'第20页 拓展',h:'离D越远的点，连线越长。'}),
+ C('线段AE与线段（　）互相垂直。',PTS,3,{p:'第20页 拓展'}),
+ K('阳光小区：画一条从A单元到B单元最近的路线，再分别画出A、B两个单元到休闲步道最近的路线。','A、B之间连一条线段；从A、B分别向步道画垂直线段。',{p:'第20页 拓展'})
+]},
+{id:'n',name:'平移与平行',pg:'第21～22页',qs:[
+ C('第21页第1题，第1组线（两条斜线）互相平行吗？',PAR,0,{p:'第21页 第1题'}),
+ C('第2组线互相平行吗？',PAR,1,{p:'第21页 第1题',h:'把两条线延长，会不会碰到一起？'}),
+ C('第3组（两条弯弯的弧线）互相平行吗？',PAR,1,{p:'第21页 第1题',h:'平行说的是直线，弧线不算。'}),
+ C('第4组线互相平行吗？',PAR,0,{p:'第21页 第1题'}),
+ C('一张A4纸对折两次，折痕的位置关系可能是？',['只能互相平行','只能互相垂直','可能平行，也可能垂直'],2,{p:'第21页 第2题',h:'拿一张纸，试试两种不同的折法。'}),
+ C('图1中，线段CD和线段（　）互相平行。',['DE','FE','CF'],1,{p:'第21页 第3题'}),
+ C('图1中，线段CF和线段（　）互相平行。',['DE','FE','CD'],0,{p:'第21页 第3题'}),
+ C('图2中，线段DC与线段（　）互相垂直。',['AB','AD','BC'],1,{p:'第21页 第3题'}),
+ C('图2中，线段AB与线段（　）互相平行。',['AD','BC','DC'],2,{p:'第21页 第3题'}),
+ K('分别过点A和点B作直线l的平行线，数一数每两条线之间垂直方向的格子数，你有什么发现？','平行线之间的垂直距离处处相等（每处格子数都一样）。',{p:'第21页 第4题'}),
+ C('第22页第1题，能正确反映“同一平面内两条直线位置关系”的图是？',['A','B','C'],1,{p:'第22页 第1题',h:'同一平面内两条直线不是相交就是平行；垂直是相交的一种。'}),
+ K('把图A向左平移5格得到图B，再用彩色笔描出两个图形中的平行线。','每个顶点都向左数5格；用不同颜色描出不同组的平行线。',{p:'第22页 第2题'}),
+ K('画出从青山村到绿水河的最短路线，再过青山村画一条与河平行的幸福路。','最短路线：从青山村向河岸画垂直线段。幸福路：过青山村画河岸的平行线。',{p:'第22页 第3题'})
+]},
+{id:'o',name:'旋转与角',pg:'第23～24页',qs:[
+ C('第23页第1题：窗户图里标出的是（　）。',ANG,1,{p:'第23页 第1题'}),
+ C('自行车图里标出的是（　）。',ANG,4,{p:'第23页 第1题',h:'车轮转一整圈。'}),
+ C('折扇图里标出的是（　）。',ANG,3,{p:'第23页 第1题'}),
+ C('披萨图里标出的是（　）。',ANG,2,{p:'第23页 第1题'}),
+ C('剪刀图里标出的是（　）。',ANG,0,{p:'第23页 第1题'}),
+ C('关于“角”，下面说法错误的是？',['锐角＜直角＜钝角＜平角＜周角','角的大小与两条边的长短无关','角的大小与两条边张口的大小无关','把一个角的两条边延长，角的大小不变'],2,{p:'第23页 第2题',h:'把角的两条边张得更开，角会变大吗？'}),
+ C('钟面3:00，时针和分针形成（　）。',ANG,1,{p:'第23页 第3题'}),
+ C('钟面6:00，时针和分针形成（　）。',ANG,3,{p:'第23页 第3题'}),
+ C('钟面5:00，时针和分针形成（　）。',ANG,2,{p:'第23页 第3题',h:'钟面一大格是30°，5大格是多少度？'}),
+ C('钟面12:00，时针和分针形成（　）。',ANG,4,{p:'第23页 第3题',h:'两根针重合，看成分针转了一整圈。'}),
+ C('第5个钟面（分针指着6），时针和分针形成（　）。',ANG,0,{p:'第23页 第3题'}),
+ K('写出第23页五个钟面的时间。','3:00、6:00、5:00、12:00、8:30（最后一个以钟面上时针的位置为准）。',{p:'第23页 第3题'}),
+ K('第24页拓展1：数一数图中锐角、直角、钝角、平角各有几个。','锐角4个、直角3个、钝角2个、平角1个（图中射线大约在30°、90°、120°的方向）。',{p:'第24页 拓展'}),
+ K('以点O为顶点、OA为一条边，分别画出一个锐角、直角、钝角和平角。','直角用三角尺的直角画；钝角比直角大、比平角小；平角的两条边成一条直线。',{p:'第24页 拓展'}),
+ C('把平行四边形相对的两个角撕下来比一比，发现？',['大小相等','不一样大'],0,{p:'第24页 拓展'}),
+ C('把平行四边形四个角都撕下来拼在一起，组成一个（　）。',['平角','周角','直角'],1,{p:'第24页 拓展'})
+]},
+{id:'p',name:'角的度量（一）',pg:'第25页',qs:[
+ K('以O为顶点，画出60°、100°的角。','量角器中心对准O，零刻度线对准一条边，数到60°和100°画另一条边。',{p:'第25页 第1题'}),
+ N('用20°的角估一估，第2个角大约是多少度？',40,{r:[35,45],s:'约40°',p:'第25页 第2题',h:'这个角里大约能放下几个20°的角？'}),
+ N('第3个角大约是多少度？',60,{r:[55,65],s:'约60°',p:'第25页 第2题'}),
+ N('圆形纸片对折1次，以O为顶点的最小的角是（　）°。',180,{p:'第25页 拓展'}),
+ N('对折2次是（　）°。',90,{p:'第25页 拓展'}),
+ N('对折3次是（　）°。',45,{p:'第25页 拓展'}),
+ N('1个周角 =（　）个平角。',2,{p:'第25页 拓展'}),
+ N('1个周角 =（　）个直角。',4,{p:'第25页 拓展'}),
+ N('∠1 = 43°，∠3 = 32°，∠2是多少度？',105,{p:'第25页 拓展',h:'∠1、∠2、∠3合起来是一个平角，就是180°。'})
+]}
+];
+
+/* ================= 像素图 ================= */
+const PAL={k:'#0c1124',o:'#ff8a2a',O:'#c45d12',g:'#b7c0d4',G:'#5d6680',c:'#44dcd3',w:'#ffffff',y:'#ffc531',r:'#ea4c3f'};
+const ROBOT=['................','.......yy.......','.......kk.......','....kkkkkkkk....','....kggggggk....','....kgccccgk....','....kgwccwgk....','....kggggggk....','..kkkkkkkkkkkk..','.kgkooooooookgk.','.kgkooyyyyookgk.','.kgkoyrrrryokgk.','.kkkooooooookkk.','....kOOkkOOk....','....kGGkkGGk....','...kkkkkkkkkk...'];
+const TANK=['................','................','................','................','................','................','................','...kkkkk........','...kgccgk.......','.kkkkkkkkkkkk...','.kooyyyoooooggk.','.koooooooooogggk','.kOOOOOOOOOOggk.','.kkkkkkkkkkkk...','.kGgGgGgGgGgk...','..kkkkkkkkkk....'];
+const STAR=['...yy...','...yy...','yyyyyyyy','.yyyyyy.','..yyyy..','.yyyyyy.','.yy..yy.','yy....yy'];
+function pix(rows,w,h,size){let r='';rows.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=PAL[row[x]];if(c)r+='<rect x="'+x+'" y="'+y+'" width="1.05" height="1.05" fill="'+c+'"/>';}});return '<svg viewBox="0 0 '+w+' '+h+'" width="'+size+'" height="'+Math.round(size*h/w)+'" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';}
+const robot=s=>pix(ROBOT,16,16,s), tank=s=>pix(TANK,16,16,s), star=s=>pix(STAR,8,8,s);
+
+/* ================= 存档 ================= */
+const KEY='tiezuan-homework-v1';
+let canStore=true, memStore=null;
+function blank(){return {pin:'',name:'',wishes:[],stars:0,earned:0,got:{},st:{},wrong:[],rec:{},best:{},tries:{},custom:[],sound:true};}
+function load(){try{const t=localStorage.getItem(KEY);localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');return t?JSON.parse(t):null;}catch(e){canStore=false;return memStore?JSON.parse(memStore):null;}}
+function save(){const t=JSON.stringify(S);try{localStorage.setItem(KEY,t);}catch(e){canStore=false;memStore=t;}}
+const S=Object.assign(blank(),load()||{});
+
+let LS=[], QMAP={};
+function build(){
+ LS=BANK.map((l,i)=>({id:l.id,name:l.name,pg:l.pg,no:i+1,qs:l.qs.map((q,j)=>Object.assign({id:l.id+(j+1),lid:l.id},q))}));
+ S.custom.forEach(c=>{let L=LS.find(x=>x.id===c.lid);if(!L){L={id:c.lid,name:c.lname||'家长添加',pg:'家长添加',no:LS.length+1,qs:[]};LS.push(L);}L.qs.push(Object.assign({},c.q,{id:c.id,lid:L.id}));});
+ QMAP={};LS.forEach(L=>L.qs.forEach(q=>{QMAP[q.id]=q;}));
+}
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=t=>Number(t).toFixed(1);
+const short=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
+const totalQ=()=>LS.reduce((s,L)=>s+L.qs.length,0);
+const wrongList=()=>S.wrong.map(id=>QMAP[id]).filter(Boolean);
+const RN={c:'选择题',n:'填数题',z:'读数题'};
+function norm(s){return String(s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s+/g,'').replace(/[（）()]/g,'').replace(/[，,；;]/g,'、').replace(/[－—–_~～]/g,'-').toLowerCase();}
+const UNITS=['平方千米','平方米','千米','厘米','千克','人次','年级','方阵','米','人','次','座','元','吨','本','条','度','°','秒','时','号','层','班','位','第','个'];
+function stripU(s){UNITS.forEach(u=>{s=s.split(u).join('');});return s;}
+const CN={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+const SU={'十':10,'百':100,'千':1000};
+function parseNum(str){
+ const s=String(str).replace(/个/g,'');if(!s)return NaN;
+ let big=0,mid=0,sec=0,num=null,any=false,i=0;
+ while(i<s.length){const ch=s[i];
+  if(/[0-9]/.test(ch)){let j=i;while(j<s.length&&/[0-9]/.test(s[j]))j++;num=parseInt(s.slice(i,j),10);i=j;any=true;continue;}
+  if(ch in CN){num=CN[ch];any=true;i++;continue;}
+  if(ch in SU){sec+=(num===null?1:num)*SU[ch];num=null;any=true;i++;continue;}
+  if(ch==='万'){mid+=(sec+(num||0))*1e4;sec=0;num=null;any=true;i++;continue;}
+  if(ch==='亿'){big+=(mid+sec+(num||0))*1e8;mid=0;sec=0;num=null;any=true;i++;continue;}
+  return NaN;}
+ return any?big+mid+sec+(num||0):NaN;
+}
+function numMatch(p,e,q){
+ if(q.d)return /^[0-9]+$/.test(p)&&Number(p)===e;
+ const s=stripU(p),v=parseNum(s);if(isNaN(v))return false;
+ if(q.r)return v>=q.r[0]&&v<=q.r[1];
+ if(v===e)return true;
+ if(q.u&&s.slice(-1)===q.u)return v===e*(q.u==='亿'?1e8:1e4);
+ return false;
+}
+function checkAns(q,input){
+ const raw=norm(input);if(!raw)return false;
+ if(q.t==='n'){const parts=raw.split('、').filter(Boolean),exp=[].concat(q.a);if(parts.length!==exp.length)return false;return parts.every((p,i)=>numMatch(p,exp[i],q));}
+ return [].concat(q.a).map(norm).indexOf(raw)>=0;
+}
+function showAns(q){
+ if(q.t==='k')return q.s||'';
+ if(q.t==='c')return q.o[q.a];
+ if(q.s)return q.s+(q.u&&q.s.indexOf(q.u)<0?q.u:'');
+ if(q.t==='n')return [].concat(q.a).join('、')+(q.u||'');
+ return [].concat(q.a).join(' 或 ');
+}
+window.TZ={parseNum:parseNum,checkAns:checkAns,norm:norm};
+
+/* ================= 计时 ================= */
+const T={start:0,acc:0,run:false,iv:null};
+function tNow(){return (T.acc+(T.run?performance.now()-T.start:0))/1000;}
+function tick(){const e=$('#tm');if(e)e.textContent=tNow().toFixed(1);}
+function tStart(){T.acc=0;T.start=performance.now();T.run=true;clearInterval(T.iv);T.iv=setInterval(tick,100);tick();}
+function tPause(){if(T.run){T.acc+=performance.now()-T.start;T.run=false;}}
+function tResume(){if(!T.run){T.start=performance.now();T.run=true;}}
+function tStop(){tPause();clearInterval(T.iv);return Math.round(tNow()*10)/10;}
+document.addEventListener('visibilitychange',()=>{if(V.screen!=='play'||V.locked)return;if(document.hidden)tPause();else tResume();});
+
+/* ================= 音效（离线合成） ================= */
+let AC=null;
+const SND={tap:[[880,.035,0]],ok:[[660,.09,0],[880,.09,.09],[1320,.16,.18]],bad:[[392,.14,0],[294,.22,.13]],rec:[[523,.1,0],[659,.1,.1],[784,.1,.2],[1047,.18,.3],[784,.1,.5],[1047,.35,.6]]};
+function sfx(n){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.01;SND[n].forEach(a=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=a[0];g.gain.setValueAtTime(.0001,t0+a[2]);g.gain.exponentialRampToValueAtTime(n==='tap'?.03:.07,t0+a[2]+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+a[2]+a[1]);o.connect(g);g.connect(AC.destination);o.start(t0+a[2]);o.stop(t0+a[2]+a[1]+.03);});}catch(e){}}
+
+/* ================= 文案 ================= */
+const PR=['命中！干得漂亮！','这题被你拿下了！','脑力满格！','稳稳命中目标！','铁钻T-7给你点赞！','方块大师就是你！','任务完成，特攻队员！','又一颗星星到手！','这操作，太专业了！'];
+const PR_REC=['速度太快了，铁钻都变形来追你了！','你刷新了自己的极限！','这速度，比火箭还快！','传奇特攻队员诞生！','纪录被你踩在脚下了！'];
+const BUB=['今天的任务等你来拿下！','答对一题，就有一颗星星。','错题本里的题，也能把星星赢回来。','打破纪录的时候，我会变形给你看！','星星攒够了，就能打开补给箱。'];
+const WPH=['周末多玩30分钟','去吃一次喜欢的餐厅','买一盒新积木','看一场电影','去一次游乐场','自己挑一个礼物'];
+const HELP={n:'多个空的答案用“、”隔开。可以写成8万，也可以写成80000。',z:'写标准读法。几种写法都对时，用“|”隔开。',c:'填正确的是第几个选项，比如 2。',x:'几种写法都对时，用“|”隔开。',k:'填参考答案，检查时给家长看。'};
+
+/* ================= 视图 ================= */
+const V={screen:'home',prev:''};
+function cur(){return V.mode==='review'?QMAP[V.rid]:QMAP[V.queue[V.idx]];}
+function stageHTML(){return '<div class="stage" id="stage"><div class="f1">'+robot(112)+'</div><div class="f2">'+tank(112)+'</div><div class="sg"></div></div>';}
+
+function vSetup1(){return `<div class="center"><div style="margin-top:10px">${robot(120)}</div><h1 class="title">铁钻特攻队</h1><p class="sub">作业突击战</p></div>
+<div class="panel form"><h2 class="h2" style="margin-top:0">第1步：家长设置</h2>
+<label>家长密码（4位数字，别让孩子看到）<input id="s-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+<label>孩子的代号<input id="s-name" maxlength="10" placeholder="比如：闪电队员" value="${esc(S.name)}"></label>
+<p class="err" id="s-err"></p><button class="btn gold xl" data-act="setup1">下一步</button></div>`;}
+
+function vSetup2(){const n=V.wcount||5,tmp=V.wtmp||[];let rows='';
+ for(let i=0;i<n;i++){const t=tmp[i]||{};rows+=`<div class="wrow"><span class="wno">${i+1}</span><input class="w-name" maxlength="20" placeholder="${WPH[i]}" value="${esc(t.name)}" aria-label="愿望${i+1}"><input class="w-cost" inputmode="numeric" maxlength="4" placeholder="几颗星" value="${esc(t.cost)}" aria-label="愿望${i+1}需要的星星"></div>`;}
+ return `<div class="center"><div style="margin-top:6px">${robot(90)}</div><h1 class="title">写下你的愿望</h1></div>
+<div class="panel form"><p style="margin-top:0">写5～6个愿望，再给每个愿望定好需要几颗星星。答对1道题得1颗星。</p><p class="muted">题库里现在一共有 ${totalQ()} 道题。越难实现的愿望，星星设得越多。</p>${rows}
+${n<6?'<button class="btn stone" data-act="wmore" style="margin:4px 0 14px">再加一个愿望</button>':''}
+<p class="err" id="s-err"></p><button class="btn gold xl" data-act="setup2">出发！</button></div>`;}
+
+function crate(w,i){const have=Math.min(S.stars,w.cost),pct=Math.round(have/w.cost*100),ready=!w.done&&S.stars>=w.cost;
+ return `<div class="crate ${ready?'ready':''} ${w.done?'open':''}"><div class="wname">${esc(w.name)}</div><div class="bar"><i style="width:${w.done?100:pct}%"></i></div>${w.done?'<span class="stamp">已兑现</span>':`<span class="cost">${have} / ${w.cost} 颗星</span>`}${w.done?'':ready?`<button class="btn gold sm" data-act="redeem" data-i="${i}">打开补给箱</button>`:`<span class="need">还差 ${w.cost-S.stars} 颗</span>`}</div>`;}
+
+function vHome(){const wn=wrongList().length;
+ return `<header class="top"><div class="who"><small>特攻队员</small><b>${esc(S.name||'特攻队员')}</b></div><div class="tools"><button class="btn stone sm" data-act="sound">音效${S.sound?'开':'关'}</button><button class="btn stone sm" data-act="parent">家长</button></div></header>
+<section class="hero"><div class="bot">${robot(118)}</div><div class="bubble">${pick(BUB)}</div><div class="ground"></div></section>
+<div class="starbar">${star(44)}<b class="big">${S.stars}</b><span>颗星星</span></div>
+<button class="btn gold xl" data-act="lessons">开始任务</button>
+<div class="row2"><button class="btn stone" data-act="wrong">错题本${wn?` <span class="badge">${wn}</span>`:''}</button><button class="btn stone" data-act="records">纪录墙</button></div>
+<h2 class="h2">愿望补给箱</h2><div class="crates">${S.wishes.map(crate).join('')}</div>
+${canStore?'':'<p class="warn">这个浏览器不能保存进度，关掉页面后记录会丢失。请换用 Safari、Chrome 或 Edge 打开。</p>'}`;}
+
+function vLessons(){return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">任务地图</b><span class="pill">${star(18)}${S.stars}</span></header>
+<div class="lessons">${LS.map(L=>{const done=L.qs.filter(q=>S.st[q.id]).length,all=L.qs.length;return `<button class="lesson ${done===all?'clear':''}" data-act="start" data-id="${L.id}"><span class="lno">第${L.no}关</span><span class="lname">${esc(L.name)}</span><span class="lpg">${esc(L.pg)}　${done}/${all}</span><span class="blocks">${L.qs.map(q=>`<i class="${S.st[q.id]||''}"></i>`).join('')}</span></button>`;}).join('')}</div>`;}
+
+const keyCls=k=>k==='⌫'?'del':k==='清空'?'clr':k==='、'?'sep':'十百千万亿'.indexOf(k)>=0?'u':'';
+function padKeys(q){if(q.t==='z')return ['一','二','三','四','五','六','七','八','九','零','十','百','千','万','亿','清空','⌫'];
+ const k=['1','2','3','4','5','6','7','8','9','0'];if(!q.d)k.push('万','亿');if(Array.isArray(q.a))k.push('、');k.push('清空','⌫');return k;}
+function ansUI(q){
+ if(q.t==='c'){const sym=q.o.every(o=>o.length<=2),one=q.o.some(o=>o.length>11);
+  return `<div class="opts ${sym?'sym':one?'one':''}">${q.o.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}">${sym?'':`<b>${'ABCDEF'[i]}</b>`}<span>${esc(o)}</span></button>`).join('')}</div>`;}
+ if(q.t==='k')return `<div class="kbox"><p>在练习册上完成这道题。做好以后，请家长来检查。</p><button class="btn dia xl" data-act="kdone">我做好了，请家长检查</button></div>`;
+ if(q.t==='x')return `<input id="tx" class="tinput" autocomplete="off" placeholder="在这里输入答案"><button class="btn gold xl" data-act="submit">提交答案</button>`;
+ V.keys=padKeys(q);const list=q.t==='n'&&Array.isArray(q.a);
+ return `<div class="disp ${q.t==='z'?'cn':''}"><span id="dv" data-ph="${list?'几个答案之间点“、”隔开':'点下面的按键输入答案'}"></span>${q.u?`<em>${q.u}</em>`:''}</div>
+<div class="pad">${V.keys.map(k=>`<button class="key ${keyCls(k)}" data-act="key" data-k="${k}">${k}</button>`).join('')}</div><button class="btn gold xl" data-act="submit">提交答案</button>`;}
+
+function vPlay(){const q=cur(),L=LS.find(x=>x.id===q.lid),rv=V.mode==='review';
+ const pos=rv?'错题本':`${V.idx+1} / ${V.queue.length}`,rk=q.t==='x'?'n':q.t,rec=S.rec[rk],pb=S.best[q.id];
+ const recTxt=rec?`${RN[rk]}纪录 ${fmt(rec.t)} 秒`:`还没有${RN[rk]}纪录，第一个就是你创造的`;
+ return `<header class="hud"><button class="btn stone sm" data-act="quit">${rv?'返回':'退出'}</button><span class="hudmid"><b>${esc(L?L.name:'')}</b><span>${pos}</span></span><span class="pill">${star(18)}${S.stars}</span></header>
+${q.t==='k'?'<div class="timer"></div>':`<div class="timer"><span id="tm">0.0</span><span class="sec">秒</span><small>${recTxt}${pb!==undefined?`；这题最好 ${fmt(pb)} 秒`:''}</small></div>`}
+<article class="qcard"><div class="qtag">${esc(q.p||(L?L.pg:''))}${!rv&&S.got[q.id]?'　已拿过星星，这次冲纪录':''}</div><div class="qtext">${esc(q.q)}</div></article>
+${ansUI(q)}`;}
+
+function vClear(){const L=LS.find(x=>x.id===V.lid),nx=LS[LS.indexOf(L)+1];
+ return `<div class="center">${stageHTML()}<h1 class="title">第${L.no}关 完成！</h1><p class="praise">${esc(L.name)}</p><div class="plus">${star(44)}+${V.gain||0}</div><p class="muted">这次答对 ${V.ok||0} 题${V.bad?`，${V.bad} 题进了错题本`:''}。</p>
+<div class="row2"><button class="btn stone" data-act="home">回基地</button>${nx?`<button class="btn gold" data-act="start" data-id="${nx.id}">下一关</button>`:'<button class="btn gold" data-act="lessons">任务地图</button>'}</div></div>`;}
+
+function vWrong(){const ws=wrongList();
+ return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">错题本</b><span class="pill">${star(18)}${S.stars}</span></header>
+${ws.length?`<p class="muted">把错题做对，就能把星星赢回来。</p><div class="lessons wlist">${ws.map(q=>{const L=LS.find(x=>x.id===q.lid);return `<button class="lesson" data-act="retry" data-id="${q.id}"><span><span class="lpg">${esc(L?L.name:'')}　${esc(q.p||'')}</span><br><span class="wq">${esc(short(q.q,48))}</span></span><span class="btn gold sm">再挑战</span></button>`;}).join('')}</div>`
+ :`<div class="panel center" style="margin-top:16px"><p class="praise">错题本是空的！</p><p class="muted">继续做任务，保持住！</p><button class="btn gold" data-act="lessons">去做任务</button></div>`}`;}
+
+function vRecords(){const best=Object.keys(S.best).filter(id=>QMAP[id]).map(id=>[id,S.best[id]]).sort((a,b)=>a[1]-b[1]).slice(0,5);
+ const okN=Object.keys(S.st).filter(id=>S.st[id]==='ok').length;
+ return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">纪录墙</b><span class="pill">${star(18)}${S.stars}</span></header>
+<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快纪录</h2>${['c','n','z'].map(k=>`<div class="recrow"><span>${RN[k]}</span><b>${S.rec[k]?fmt(S.rec[k].t)+' 秒':'还没有'}</b></div>`).join('')}<p class="muted" style="font-size:15px;margin-bottom:0">第一次做对一道题时，用时比纪录还短，就算打破纪录。</p></div>
+<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">战绩</h2><div class="recrow"><span>一共赢得星星</span><b>${S.earned} 颗</b></div><div class="recrow"><span>做对的题</span><b>${okN} 道</b></div><div class="recrow"><span>还在错题本里</span><b>${wrongList().length} 道</b></div><div class="recrow"><span>打开的补给箱</span><b>${S.wishes.filter(w=>w.done).length} 个</b></div></div>
+${best.length?`<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快的五道题</h2>${best.map(b=>`<div class="recrow"><span>${esc(short(QMAP[b[0]].q,24))}</span><b>${fmt(b[1])} 秒</b></div>`).join('')}</div>`:''}`;}
+
+function pWish(){return `<div class="panel form">${S.wishes.map((w,i)=>`<div class="wrow"><span class="wno">${i+1}</span><input class="pw-name" value="${esc(w.name)}" maxlength="20" aria-label="愿望${i+1}"><input class="pw-cost" inputmode="numeric" value="${w.cost}" aria-label="愿望${i+1}需要的星星"><div class="wtools">${w.done?`<span class="tagdone">已兑现</span><button class="btn stone sm" data-act="wundo" data-i="${i}">撤销兑换（退回星星）</button>`:''}<button class="btn red sm" data-act="wdel" data-i="${i}">删除</button></div></div>`).join('')}
+<div class="tools" style="margin-top:8px">${S.wishes.length<6?'<button class="btn stone" data-act="wadd">添加愿望</button>':''}<button class="btn gold" data-act="wsave">保存愿望</button></div><p id="pmsg" class="msg"></p></div>`;}
+
+function pAdd(){const mine=S.custom.map(c=>{const L=LS.find(x=>x.id===c.lid);return `<div class="citem"><span><span class="lpg">${esc(L?L.name:'')}</span><br>${esc(short(c.q.q,40))}</span><button class="btn red sm" data-act="cdel" data-id="${c.id}">删除</button></div>`;}).join('');
+ return `<div class="panel form"><label>放进哪一关<select id="f-l">${LS.map(L=>`<option value="${L.id}">第${L.no}关 ${esc(L.name)}</option>`).join('')}<option value="new">新建一关…</option></select></label>
+<label id="f-nl-w" class="hidden">新关卡的名字<input id="f-nl" maxlength="16" placeholder="比如：第三单元 乘法"></label>
+<label>题目内容<textarea id="f-q" placeholder="照着练习册把题目写进来"></textarea></label>
+<label>题型<select id="f-t"><option value="n">填数字（自动判对错）</option><option value="z">读数，写汉字（自动判对错）</option><option value="c">选择题（自动判对错）</option><option value="x">填文字（自动判对错）</option><option value="k">画图或开放题（家长检查）</option></select></label>
+<label id="f-o-w" class="hidden">选项（每行写一个）<textarea id="f-o"></textarea></label>
+<label><span id="f-al">答案</span><input id="f-a" autocomplete="off"></label><p class="muted" id="f-help" style="margin:-6px 0 14px;font-size:15px"></p>
+<label>提示（答错时给孩子看，可以不填）<input id="f-h" autocomplete="off"></label>
+<button class="btn gold xl" data-act="addq">加入题库</button><p id="f-msg" class="msg"></p></div>
+${S.custom.length?`<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">家长添加的题</h2>${mine}</div>`:''}`;}
+
+function pKey(){return `<div class="akey">${LS.map(L=>`<details><summary>第${L.no}关 ${esc(L.name)}（做对 ${L.qs.filter(q=>S.st[q.id]==='ok').length}/${L.qs.length}）</summary><ol>${L.qs.map(q=>`<li><span class="mk ${S.st[q.id]||''}"></span><div><div>${esc(q.q)}</div><div class="ka">${q.t==='k'?'参考：':'答案：'}${esc(showAns(q))}</div></div></li>`).join('')}</ol></details>`).join('')}</div>`;}
+
+function pSet(){return `<div class="panel form"><label>孩子的代号<input id="ps-name" maxlength="10" value="${esc(S.name)}"></label><button class="btn stone" data-act="psname">保存代号</button>
+<hr class="sep"><label>新的家长密码（4位数字）<input id="ps-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn stone" data-act="pspin">修改密码</button>
+<hr class="sep"><p style="margin-top:0;font-weight:800">现在有 <span class="ka">${S.stars}</span> 颗星星</p><div class="tools"><button class="btn stone sm" data-act="sadj" data-n="-1">减1颗</button><button class="btn stone sm" data-act="sadj" data-n="1">加1颗</button><button class="btn stone sm" data-act="sadj" data-n="5">加5颗</button></div>
+<hr class="sep"><button class="btn red" data-act="reset" id="resetbtn">清空答题进度和星星</button><p class="muted" style="font-size:15px">愿望、家长添加的题和密码会保留。</p><p id="pmsg" class="msg"></p></div>`;}
+
+function vParent(){const t=V.tab||'wish',tabs=[['wish','愿望'],['add','添加题目'],['key','答案'],['set','设置']];
+ return `<header class="top"><button class="btn stone sm" data-act="home">退出家长中心</button><b class="ttl">家长中心</b><span></span></header>
+<div class="tabs">${tabs.map(x=>`<button class="btn sm tab ${t===x[0]?'on':''}" data-act="tab" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>${({wish:pWish,add:pAdd,key:pKey,set:pSet})[t]()}`;}
+
+const VIEWS={setup1:vSetup1,setup2:vSetup2,home:vHome,lessons:vLessons,play:vPlay,clear:vClear,wrong:vWrong,records:vRecords,parent:vParent};
+function render(){$('#app').innerHTML=(VIEWS[V.screen]||vHome)();if(V.screen!==V.prev){window.scrollTo(0,0);V.prev=V.screen;}
+ if(V.screen==='parent'&&V.tab==='add')formVis();
+ if(V.screen==='clear')setTimeout(()=>{const s=$('#stage');if(s)s.classList.add('go');},350);}
+
+/* ================= 弹层 ================= */
+function ov(h){const o=$('#ov');o.innerHTML=h;o.classList.add('show');const b=o.querySelector('.btn.xl,.btn.gold,.key');if(b)b.focus({preventScroll:true});}
+function closeOv(){const o=$('#ov');o.classList.remove('show');o.innerHTML='';}
+function confetti(n){const cols=['#ffc531','#44dcd3','#5cc03b','#ff8a2a','#ea4c3f','#f8f3e6'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=(Math.random()*100)+'vw';d.style.background=cols[i%cols.length];d.style.setProperty('--d',(1.2+Math.random()*1.2)+'s');d.style.setProperty('--r',(Math.random()*360|0)+'deg');d.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}}
+
+let PIN={buf:'',cb:null};
+function openPin(title,cb){PIN={buf:'',cb:cb};ov(`<div class="modal pin"><h2>${esc(title)}</h2><p class="muted">输入4位家长密码</p><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div><div class="pk">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="pk" data-k="${n}">${n}</button>`).join('')}<button class="key clr" data-act="pinx">取消</button><button class="key" data-act="pk" data-k="0">0</button><button class="key del" data-act="pk" data-k="⌫">⌫</button></div></div>`);}
+function pinKey(k){sfx('tap');if(k==='⌫')PIN.buf=PIN.buf.slice(0,-1);else if(PIN.buf.length<4)PIN.buf+=k;
+ document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<PIN.buf.length));
+ if(PIN.buf.length===4){if(PIN.buf===S.pin){const cb=PIN.cb;PIN={buf:'',cb:null};closeOv();setTimeout(cb,0);}
+  else{const d=$('#dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');PIN.buf='';sfx('bad');setTimeout(()=>document.querySelectorAll('#dots i').forEach(x=>x.classList.remove('on')),250);}}}
+
+/* ================= 答题流程 ================= */
+function startLesson(id){const L=LS.find(x=>x.id===id);if(!L)return;let q=L.qs.filter(x=>!S.st[x.id]).map(x=>x.id);
+ if(!q.length)q=L.qs.map(x=>x.id);
+ Object.assign(V,{lid:id,queue:q,idx:0,mode:'lesson',gain:0,ok:0,bad:0,streak:0,screen:'play'});startQ();}
+function startQ(){V.inp='';V.locked=false;V.last='';render();const q=cur();if(q&&q.t!=='k')tStart();else tStop();const tx=$('#tx');if(tx)tx.focus();}
+function key(k){if(V.locked)return;sfx('tap');if(k==='⌫')V.inp=V.inp.slice(0,-1);else if(k==='清空')V.inp='';else if(V.inp.length<40)V.inp+=k;const d=$('#dv');if(d)d.textContent=V.inp;}
+function nudge(){const d=$('.disp')||$('#tx');if(!d)return;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}
+function submit(choice){if(V.locked)return;const q=cur();if(!q)return;let ok,inp;
+ if(q.t==='c'){inp=q.o[choice];ok=choice===q.a;}
+ else{inp=q.t==='x'?(($('#tx')||{}).value||''):V.inp;if(!norm(inp)){nudge();return;}ok=checkAns(q,inp);}
+ V.last=inp;const t=tStop();result(q,ok,t);}
+function recCheck(q,t,fresh){if(q.t==='k')return null;const k=q.t==='x'?'n':q.t;let r=null;
+ if(fresh){const prev=S.rec[k];if(!prev){S.rec[k]={t:t,q:q.id};r={kind:'first',k:k,t:t};}else if(t<prev.t){S.rec[k]={t:t,q:q.id};r={kind:'break',k:k,t:t,prev:prev.t};}}
+ const pb=S.best[q.id];if(pb===undefined||t<pb){if(pb!==undefined&&!r)r={kind:'self',k:k,t:t,prev:pb};S.best[q.id]=t;}
+ return r;}
+function result(q,ok,t){V.locked=true;let got=false,rec=null;
+ if(ok){if(!S.got[q.id]){S.got[q.id]=1;S.stars++;S.earned++;got=true;V.gain=(V.gain||0)+1;}
+  S.st[q.id]='ok';S.wrong=S.wrong.filter(x=>x!==q.id);V.streak=(V.streak||0)+1;V.ok=(V.ok||0)+1;if(t!=null)rec=recCheck(q,t,got);}
+ else{S.st[q.id]='bad';if(S.wrong.indexOf(q.id)<0)S.wrong.push(q.id);S.tries[q.id]=(S.tries[q.id]||0)+1;V.streak=0;V.bad=(V.bad||0)+1;}
+ save();showResult({q:q,ok:ok,t:t,got:got,rec:rec});}
+function showResult(o){const q=o.q,rv=V.mode==='review',nextTxt=rv?'回错题本':'下一题';
+ if(o.ok){const r=o.rec;
+  if(r&&r.kind==='break'){ov(`<div class="modal">${stageHTML()}<div class="rec-title">新纪录！</div><p class="praise">${pick(PR_REC)}</p><p class="recnote">${RN[r.k]}最快纪录：${fmt(r.t)} 秒（原来是 ${fmt(r.prev)} 秒）</p>${o.got?`<div class="plus">${star(36)}<span>+1</span></div>`:''}<button class="btn gold xl" data-act="next">${rv?'回错题本':'继续突击'}</button></div>`);
+   setTimeout(()=>{const s=$('#stage');if(s)s.classList.add('go');},450);confetti(50);sfx('rec');return;}
+  let note='';if(r&&r.kind==='first')note=`<p class="recnote">第一个${RN[r.k]}纪录诞生：${fmt(r.t)} 秒！下次看你能不能打破它。</p>`;else if(r&&r.kind==='self')note=`<p class="recnote">这题比上次快了 ${fmt(r.prev-r.t)} 秒！</p>`;
+  ov(`<div class="modal"><div class="plus">${star(o.got?50:40)}<span>${o.got?'+1':'✓'}</span></div><h2>${pick(PR)}</h2>${o.t!=null?`<p class="muted">用时 ${fmt(o.t)} 秒</p>`:''}${o.got?'':'<p class="muted">这题的星星之前已经拿过了，这次是冲纪录。</p>'}${note}${V.streak>=3?`<p class="streak">连续答对 ${V.streak} 题！</p>`:''}<button class="btn gold xl" data-act="next">${nextTxt}</button></div>`);
+  if(r)confetti(18);sfx('ok');}
+ else{const n=S.tries[q.id]||0;
+  ov(`<div class="modal"><h2>差一点点！</h2><p>这题先放进错题本，等会儿再来把星星赢回来。</p>${V.last?`<p class="muted">你的答案：${esc(V.last)}</p>`:''}${q.h?`<div class="hint"><b>提示</b><br>${esc(q.h)}</div>`:''}${n>=3?'<p class="muted">已经试了好几次，可以请家长在家长中心看看答案，一起想一想。</p>':''}<button class="btn stone xl" data-act="next">${nextTxt}</button></div>`);sfx('bad');}}
+function next(){closeOv();if(V.mode==='review'){V.screen='wrong';render();return;}V.idx++;
+ if(V.idx>=V.queue.length){V.screen='clear';render();sfx('rec');confetti(30);return;}startQ();}
+function grade(q){ov(`<div class="modal"><h2>家长检查</h2><div class="hint"><b>参考答案</b><br>${esc(q.s||'')}</div><div class="row2"><button class="btn red" data-act="gradebad">需要订正</button><button class="btn gold" data-act="gradeok">做对了</button></div></div>`);}
+function wishParty(w){ov(`<div class="modal"><div class="plus">${star(48)}</div><h2>补给箱打开了！</h2><p class="praise">${esc(w.name)}</p><p class="muted">去找爸爸妈妈兑现吧！</p><button class="btn gold xl" data-act="closeov">太棒了</button></div>`);confetti(60);sfx('rec');}
+
+/* ================= 家长中心 ================= */
+function pmsg(t,bad){const m=$('#pmsg')||$('#f-msg');if(m){m.textContent=t;m.className='msg '+(bad?'err':'ok');}}
+function syncW(){document.querySelectorAll('.wrow').forEach((r,i)=>{const w=S.wishes[i];if(!w)return;const n=r.querySelector('.pw-name').value.trim();if(n)w.name=n;const c=parseInt(norm(r.querySelector('.pw-cost').value),10);if(c>=1)w.cost=c;});}
+function formVis(){const t=$('#f-t'),l=$('#f-l');if(!t)return;$('#f-nl-w').classList.toggle('hidden',l.value!=='new');$('#f-o-w').classList.toggle('hidden',t.value!=='c');
+ $('#f-al').textContent=t.value==='c'?'正确的是第几个选项':t.value==='k'?'参考答案':'答案';$('#f-help').textContent=HELP[t.value];}
+function addQ(){const lsel=$('#f-l').value,nl=$('#f-nl').value.trim(),qt=$('#f-q').value.trim(),t=$('#f-t').value,a=$('#f-a').value.trim(),h=$('#f-h').value.trim();
+ const opts=$('#f-o').value.split('\n').map(s=>s.trim()).filter(Boolean);const err=m=>pmsg(m,1);
+ if(!qt)return err('请先写题目内容。');
+ let lid=lsel,lname='';
+ if(lsel==='new'){if(!nl)return err('请给新关卡起个名字。');const ex=S.custom.find(c=>c.lname===nl);lid=ex?ex.lid:'u'+Date.now().toString(36);lname=nl;}
+ else{const L=LS.find(x=>x.id===lsel);if(L&&L.pg==='家长添加')lname=L.name;}
+ const q={t:t,q:qt};if(h)q.h=h;
+ if(t==='n'){const parts=norm(a).split('、').filter(Boolean);if(!parts.length)return err('请填写答案。');const vals=parts.map(p=>parseNum(stripU(p)));if(vals.some(v=>isNaN(v)))return err('答案里有看不懂的写法，请只用数字、万和亿。');q.a=vals.length>1?vals:vals[0];q.s=a;}
+ else if(t==='z'||t==='x'){const acc=a.split(/[|｜]/).map(s=>s.trim()).filter(Boolean);if(!acc.length)return err('请填写答案。');q.a=acc;}
+ else if(t==='c'){if(opts.length<2)return err('选择题至少要2个选项，每行写一个。');const n=parseInt(norm(a),10);if(!(n>=1&&n<=opts.length))return err('正确选项请填1到'+opts.length+'之间的数字。');q.o=opts;q.a=n-1;}
+ else{if(!a)return err('请填写参考答案，检查时给家长看。');q.s=a;}
+ S.custom.push({id:'q'+Date.now().toString(36),lid:lid,lname:lname,q:q});save();build();V.tab='add';render();pmsg('已加入题库。');}
+
+/* ================= 事件 ================= */
+const ACT={
+ setup1(){const p=norm($('#s-pin').value),n=$('#s-name').value.trim();if(!/^[0-9]{4}$/.test(p)){$('#s-err').textContent='家长密码要是4位数字。';return;}
+  S.pin=p;S.name=n||'特攻队员';save();V.screen='setup2';V.wcount=5;render();},
+ wmore(){V.wtmp=[...document.querySelectorAll('.wrow')].map(r=>({name:r.querySelector('.w-name').value,cost:r.querySelector('.w-cost').value}));V.wcount=6;render();},
+ setup2(){const rows=[...document.querySelectorAll('.wrow')].map(r=>({name:r.querySelector('.w-name').value.trim(),cost:r.querySelector('.w-cost').value.trim()}));const list=[];
+  for(const r of rows){if(!r.name&&!r.cost)continue;const c=parseInt(norm(r.cost),10);if(!r.name||!(c>=1)){$('#s-err').textContent='每个愿望都要写名字和星星数（大于0的整数）。';return;}list.push({name:r.name,cost:c,done:false});}
+  if(list.length<5){$('#s-err').textContent='至少写5个愿望哦。';return;}S.wishes=list;save();V.screen='home';render();sfx('rec');},
+ home(){tStop();V.screen='home';render();},
+ lessons(){V.screen='lessons';render();},
+ start(d){closeOv();startLesson(d.id);},
+ wrong(){V.screen='wrong';render();},
+ records(){V.screen='records';render();},
+ sound(){S.sound=!S.sound;save();render();},
+ parent(){openPin('进入家长中心',()=>{V.screen='parent';V.tab='wish';render();});},
+ tab(d){V.tab=d.k;render();},
+ key(d){key(d.k);},
+ pick(d){submit(+d.i);},
+ submit(){submit();},
+ kdone(){const q=cur();openPin('请家长检查这道题',()=>grade(q));},
+ gradeok(){closeOv();result(cur(),true,null);},
+ gradebad(){closeOv();V.last='';result(cur(),false,null);},
+ next(){next();},
+ quit(){tStop();V.screen=V.mode==='review'?'wrong':'lessons';render();},
+ retry(d){Object.assign(V,{mode:'review',rid:d.id,screen:'play',streak:0});startQ();},
+ redeem(d){const w=S.wishes[+d.i];if(!w||w.done||S.stars<w.cost)return;openPin('确认打开“'+w.name+'”',()=>{S.stars-=w.cost;w.done=true;save();render();wishParty(w);});},
+ closeov(){closeOv();},
+ pk(d){pinKey(d.k);},
+ pinx(){closeOv();},
+ wsave(){const rows=[...document.querySelectorAll('.wrow')],list=[];for(let i=0;i<rows.length;i++){const n=rows[i].querySelector('.pw-name').value.trim(),c=parseInt(norm(rows[i].querySelector('.pw-cost').value),10);if(!n||!(c>=1))return pmsg('每个愿望都要有名字和大于0的星星数。',1);list.push({name:n,cost:c,done:!!S.wishes[i].done});}
+  if(!list.length)return pmsg('至少留一个愿望。',1);S.wishes=list;save();render();pmsg('愿望已保存。');},
+ wadd(){syncW();if(S.wishes.length<6)S.wishes.push({name:'新愿望',cost:20,done:false});save();render();},
+ wdel(d){syncW();S.wishes.splice(+d.i,1);save();render();},
+ wundo(d){const w=S.wishes[+d.i];if(w&&w.done){w.done=false;S.stars+=w.cost;}save();render();pmsg('已撤销，星星退回去了。');},
+ addq(){addQ();},
+ cdel(d){S.custom=S.custom.filter(c=>c.id!==d.id);S.wrong=S.wrong.filter(x=>x!==d.id);save();build();render();},
+ psname(){const n=$('#ps-name').value.trim();if(n)S.name=n;save();render();pmsg('代号已保存。');},
+ pspin(){const p=norm($('#ps-pin').value);if(!/^[0-9]{4}$/.test(p))return pmsg('密码要是4位数字。',1);S.pin=p;save();render();pmsg('密码已修改。');},
+ sadj(d){S.stars=Math.max(0,S.stars+(+d.n));save();render();},
+ reset(){if(V.armed&&Date.now()-V.armed<5000){Object.assign(S,{stars:0,earned:0,got:{},st:{},wrong:[],rec:{},best:{},tries:{}});S.wishes.forEach(w=>{w.done=false;});V.armed=0;save();render();pmsg('答题进度和星星已清空。');}
+  else{V.armed=Date.now();const b=$('#resetbtn');if(b)b.textContent='再点一次，确认清空';}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f)f(b.dataset,b,e);});
+document.addEventListener('change',e=>{if(e.target.id==='f-t'||e.target.id==='f-l')formVis();});
+document.addEventListener('keydown',e=>{
+ const o=$('#ov');
+ if(o.classList.contains('show')){if($('#ov .pin')){if(/^[0-9]$/.test(e.key)){pinKey(e.key);e.preventDefault();}else if(e.key==='Backspace'){pinKey('⌫');e.preventDefault();}else if(e.key==='Escape')closeOv();return;}
+  if(e.key==='Enter'){const b=o.querySelector('[data-act="next"],[data-act="closeov"]');if(b){e.preventDefault();b.click();}}return;}
+ if(V.screen!=='play'||V.locked)return;const q=cur();if(!q)return;
+ if(q.t==='x'){if(e.key==='Enter'){e.preventDefault();submit();}return;}
+ if(q.t==='n'||q.t==='z'){if(e.target.tagName==='INPUT')return;if(e.key==='Enter'){e.preventDefault();submit();return;}if(e.key==='Backspace'){e.preventDefault();key('⌫');return;}if(V.keys&&V.keys.indexOf(e.key)>=0){e.preventDefault();key(e.key);}}
+ else if(q.t==='c'){const n=parseInt(e.key,10);if(n>=1&&n<=q.o.length)submit(n-1);}
+});
+
+/* ================= 启动 ================= */
+build();
+V.screen=!S.pin?'setup1':(!S.wishes.length?'setup2':'home');
+render();
+
+/* 离线缓存：放到网站上（https）后生效，第一次打开之后断网也能玩 */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
+})();
+</script>
+</body>
+</html>
