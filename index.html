@@ -206,6 +206,29 @@ hr.sep{border:0;border-top:3px solid var(--line);margin:18px 0}
 .hidden{display:none!important}
 @media (min-width:600px){.qtext{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stage.go .f1{opacity:0}.stage.go .f2{opacity:1}.cf{display:none}}
+.secb.s4{background:#8fb8ff}.secb.s5{background:#7ed957}
+.jq{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}
+.jq b{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.jin{display:grid;grid-template-columns:1fr auto;gap:8px}
+.jin .disp{margin:0;min-height:52px;padding:4px 12px;font-size:26px}
+.jin .disp.no{color:#ffb3ab}
+.jpad{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:10px 0}
+.jpad .key{padding:7px 0}
+#jf{width:100%;font-size:24px;padding:13px 0;touch-action:manipulation}
+#jf[disabled]{opacity:.5}
+.jcv{margin-top:10px}
+.scene{position:relative;margin-top:12px;border:4px solid var(--line);box-shadow:0 5px 0 var(--line);overflow:hidden;background:#2c86c8}
+.bank{position:relative;height:66px;background:var(--grass);border-bottom:8px solid var(--grass2);display:flex;align-items:center;justify-content:center;color:var(--dark);font-weight:900}
+.bank.low{border-bottom:0;border-top:8px solid #a6e07c;height:78px}
+.river{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px 10px;background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(255,255,255,.13) 22px 25px)}
+.lily{position:relative;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:6px 8px 10px;border:3px solid #1c5a2c;border-radius:48% 52% 50% 50%/56% 54% 46% 44%;background:radial-gradient(circle at 50% 40%,#8fd66b,#4da344 75%);color:#0d2412;font-weight:900;font-size:18px;line-height:1.15;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 rgba(10,40,70,.45)}
+.lily svg{height:36px;width:48px;transition:transform .35s,opacity .35s}
+.lily.sel{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold)}
+.lily.ok{background:radial-gradient(circle at 50% 40%,#d8f7a4,#86d95a 75%);justify-content:center;cursor:default}
+.lily.ok svg{transform:scale(0);opacity:0;height:0}
+.lily.err{border-color:var(--red);box-shadow:0 0 0 4px var(--red)}
+.frog{position:absolute;left:0;top:0;width:60px;height:56px;pointer-events:none;z-index:3}
+.fmsg{text-align:center;font-weight:800;min-height:26px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -1202,7 +1225,7 @@ const robot=s=>pix(ROBOT,16,16,s), tank=s=>pix(TANK,16,16,s), star=s=>pix(STAR,8
 /* ================= 存档 ================= */
 const KEY='tiezuan-homework-v1';
 let canStore=true, memStore=null;
-function blank(){return {pin:'',name:'',wishes:[],stars:0,earned:0,got:{},st:{},wrong:[],rec:{},best:{},tries:{},custom:[],sound:true,xg:{},xst:{},chase:{used:0,plays:0,wins:0,best:0},xtime:1};}
+function blank(){return {pin:'',name:'',wishes:[],stars:0,earned:0,got:{},st:{},wrong:[],rec:{},best:{},tries:{},custom:[],sound:true,xg:{},xst:{},chase:{used:0,plays:0,wins:0,best:0},xtime:1,jet:{ammo:0,streak:0,hits:0,stars:0,right:0,rock:null,next:null,d:[]},frog:{wins:0,d:[]}};}
 function load(){try{const t=localStorage.getItem(KEY);localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');return t?JSON.parse(t):null;}catch(e){canStore=false;return memStore?JSON.parse(memStore):null;}}
 function save(){const t=JSON.stringify(S);try{localStorage.setItem(KEY,t);}catch(e){canStore=false;memStore=t;}}
 const S=Object.assign(blank(),load()||{});
@@ -1278,7 +1301,7 @@ function tStart(){T.acc=0;T.start=performance.now();T.run=true;clearInterval(T.i
 function tPause(){if(T.run){T.acc+=performance.now()-T.start;T.run=false;}}
 function tResume(){if(!T.run){T.start=performance.now();T.run=true;}}
 function tStop(){tPause();clearInterval(T.iv);return Math.round(tNow()*10)/10;}
-document.addEventListener('visibilitychange',()=>{if(V.screen!=='play')return;if(V.mode==='exam'){if(document.hidden)cdPause();else if(!V.locked&&!V.hold)cdResume();return;}if(V.locked)return;if(document.hidden)tPause();else tResume();});
+document.addEventListener('visibilitychange',()=>{if(V.screen==='jet'&&JT&&document.hidden&&!$('#ov').classList.contains('show'))jetPause();if(V.screen!=='play')return;if(V.mode==='exam'){if(document.hidden)cdPause();else if(!V.locked&&!V.hold)cdResume();return;}if(V.locked)return;if(document.hidden)tPause();else tResume();});
 
 /* ================= 音效（离线合成） ================= */
 let AC=null;
@@ -1435,6 +1458,130 @@ function chaseEnd(win){if(!G||G.state==='done')return;G.state='done';const col=G
   :`<div class="modal">${tank(80)}<h2>被铁钻追上了！</h2><p>这次吃到 ${col} 颗小星星。</p><p class="muted">再完成10关，就能再来挑战一次。</p>${more?'<button class="btn gold xl" data-act="chasego">再玩一次</button>':''}<button class="btn ${more?'stone':'gold'} xl" data-act="chaseback">回到测评卷</button></div>`);
   if(win){const s=$('#ov .stage');if(s)setTimeout(()=>s.classList.add('go'),300);confetti(60);sfx('rec');}else sfx('bad');},250);}
 
+/* ================= 两个新游戏的题库（来自《四年级计算专项练习》和《单词能量卡》） ================= */
+const JCALC=[["25 × 28","700"],["87 × 65","5655"],["72 × 26","1872"],["63 × 48","3024"],["72 × 13","936"],["59 × 68","4012"],["73 × 48","3504"],["33 × 25","825"],["89 × 68","6052"],["48 × 59","2832"],["56 × 75","4200"],["89 × 14","1246"],["58 × 45","2610"],["96 × 15","1440"],["93 × 24","2232"],["32 × 67","2144"],["66 × 75","4950"],["57 × 18","1026"],["55 × 33","1815"],["59 × 79","4661"],["56 × 96","5376"],["18 × 72","1296"],["77 × 48","3696"],["33 × 76","2508"],["56 × 76","4256"],["96 × 22","2112"],["15 × 46","690"],["53 × 62","3286"],["24 × 33","792"],["67 × 76","5092"],["48 × 62","2976"],["92 × 48","4416"],["54 × 88","4752"],["86 × 73","6278"],["91 × 47","4277"],["25 × 52","1300"],["67 × 28","1876"],["94 × 95","8930"],["94 × 64","6016"],["22 × 84","1848"],["12 × 36","432"],["74 × 61","4514"],["94 × 63","5922"],["12 × 18","216"],["86 × 63","5418"],["93 × 59","5487"],["65 × 94","6110"],["92 × 23","2116"],["27 × 67","1809"],["96 × 23","2208"],["828 × 46","38088"],["895 × 63","56385"],["235 × 98","23030"],["813 × 51","41463"],["832 × 78","64896"],["614 × 53","32542"],["526 × 26","13676"],["874 × 89","77786"],["693 × 79","54747"],["227 × 77","17479"],["761 × 69","52509"],["778 × 48","37344"],["652 × 94","61288"],["549 × 91","49959"],["733 × 58","42514"],["728 × 61","44408"],["544 × 79","42976"],["635 × 88","55880"],["894 × 58","51852"],["651 × 75","48825"],["642 × 94","60348"],["644 × 49","31556"],["479 × 92","44068"],["645 × 34","21930"],["191 × 75","14325"],["531 × 43","22833"],["721 × 12","8652"],["498 × 43","21414"],["851 × 37","31487"],["593 × 83","49219"],["516 × 39","20124"],["636 × 31","19716"],["189 × 53","10017"],["233 × 72","16776"],["162 × 71","11502"],["526 × 83","43658"],["698 × 84","58632"],["348 × 48","16704"],["438 × 94","41172"],["176 × 82","14432"],["522 × 37","19314"],["581 × 56","32536"],["191 × 57","10887"],["412 × 96","39552"],["149 × 53","7897"],["266 × 73","19418"],["884 × 35","30940"],["274 × 66","18084"],["876 × 41","35916"],["641 × 56","35896"],["650 × 88","57200"],["39 × 905","35295"],["670 × 40","26800"],["350 × 40","14000"],["450 × 70","31500"],["300 × 50","15000"],["730 × 21","15330"],["93 × 130","12090"],["690 × 60","41400"],["24 × 450","10800"],["45 × 907","40815"],["710 × 80","56800"],["102 × 24","2448"],["700 × 82","57400"],["240 × 50","12000"],["680 × 40","27200"],["54 × 202","10908"],["880 × 59","51920"],["56 × 700","39200"],["710 × 20","14200"],["608 × 25","15200"],["490 × 50","24500"],["61 × 170","10370"],["76 × 560","42560"],["140 × 40","5600"],["250 × 30","7500"],["740 × 82","60680"],["103 × 53","5459"],["78 × 403","31434"],["480 × 55","26400"],["870 × 50","43500"],["56 × 800","44800"],["54 × 540","29160"],["610 × 40","24400"],["600 × 70","42000"],["150 × 30","4500"],["420 × 60","25200"],["106 × 17","1802"],["706 × 42","29652"],["200 × 90","18000"],["503 × 96","48288"],["807 × 82","66174"],["304 × 58","17632"],["250 × 71","17750"],["160 × 77","12320"],["650 × 80","52000"],["750 × 27","20250"],["190 × 90","17100"],["150 × 54","8100"],["903 × 91","82173"],["58 + 67 + 42","167"],["20 + 34 + 80","134"],["58 + 82 + 42","182"],["58 + 58 + 42","158"],["76 + 47 + 24","147"],["500 − 111 − 289","100"],["600 − 146 − 154","300"],["500 − 273 − 127","100"],["1000 − 176 − 224","600"],["900 − 165 − 35","700"],["25 × 38 × 4","3800"],["4 × 25 × 25","2500"],["25 × 46 × 4","4600"],["25 × 34 × 4","3400"],["125 × 15 × 8","15000"],["125 × 7 × 8","7000"],["125 × 10 × 8","10000"],["125 × 18 × 8","18000"],["25 × 112","2800"],["25 × 100","2500"],["25 × 116","2900"],["25 × 44","1100"],["25 × 104","2600"],["125 × 64","8000"],["125 × 56","7000"],["125 × 80","10000"],["57 × 76 + 57 × 24","5700"],["26 × 36 + 26 × 64","2600"],["97 × 31 + 97 × 69","9700"],["48 × 56 + 48 × 44","4800"],["82 × 47 + 82 × 53","8200"],["21 × 185 − 21 × 85","2100"],["60 × 138 − 60 × 38","6000"],["14 × 141 − 14 × 41","1400"],["99 × 84","8316"],["99 × 43","4257"],["101 × 55","5555"],["101 × 92","9292"],["101 × 35","3535"],["101 × 49","4949"],["50 × 98","4900"],["53 × 98","5194"],["21 × 102","2142"],["39 × 98","3822"],["80 × 102","8160"],["850 + 199","1049"],["676 + 99","775"],["552 + 199","751"],["318 + 99","417"],["548 + 101","649"],["6 × x = 972","162"],["x ÷ 26 = 21","546"],["x + 234 = 932","698"],["x ÷ 28 = 61","1708"],["269 + x = 631","362"],["450 ÷ x = 5","90"],["928 − x = 598","330"],["8 × x = 920","115"],["x ÷ 13 = 91","1183"],["x × 8 = 888","111"],["x ÷ 26 = 61","1586"],["x + 370 = 1233","863"],["x − 89 = 482","571"],["x × 6 = 1080","180"],["x − 608 = 202","810"],["137 + x = 293","156"],["x ÷ 6 = 71","426"],["x + 564 = 894","330"],["849 − x = 548","301"],["x ÷ 27 = 89","2403"],["513 + x = 1169","656"],["x ÷ 27 = 24","648"],["x ÷ 26 = 46","1196"],["x + 485 = 1322","837"],["x ÷ 22 = 87","1914"],["x ÷ 28 = 65","1820"],["x + 250 = 783","533"],["x × 2 = 270","135"],["x × 8 = 776","97"],["x + 97 = 220","123"],["160 ÷ x = 8","20"],["3 × x = 468","156"],["x + 882 = 919","37"],["x ÷ 29 = 68","1972"],["4 × x = 756","189"],["833 − x = 54","779"],["x + 530 = 993","463"],["x + 339 = 1000","661"],["2 × x = 162","81"],["x − 424 = 278","702"],["6 × x = 414","69"],["993 − x = 175","818"],["x ÷ 19 = 47","893"],["x + 346 = 645","299"],["6 × x = 546","91"],["658 + x = 818","160"],["604 + x = 689","85"],["2 × x = 350","175"],["x − 426 = 205","631"],["592 + x = 772","180"],["243 ÷ 17","14余5"],["843 ÷ 24","35余3"],["744 ÷ 62","12"],["252 ÷ 47","5余17"],["518 ÷ 22","23余12"],["264 ÷ 53","4余52"],["116 ÷ 54","2余8"],["170 ÷ 29","5余25"],["358 ÷ 27","13余7"],["385 ÷ 11","35"],["322 ÷ 44","7余14"],["328 ÷ 31","10余18"],["258 ÷ 11","23余5"],["583 ÷ 39","14余37"],["867 ÷ 72","12余3"],["637 ÷ 19","33余10"],["532 ÷ 28","19"],["525 ÷ 21","25"],["892 ÷ 25","35余17"],["688 ÷ 24","28余16"],["603 ÷ 22","27余9"],["546 ÷ 78","7"],["241 ÷ 49","4余45"],["999 ÷ 37","27"],["851 ÷ 26","32余19"],["486 ÷ 54","9"],["275 ÷ 25","11"],["408 ÷ 24","17"],["715 ÷ 88","8余11"],["380 ÷ 28","13余16"],["716 ÷ 81","8余68"],["902 ÷ 24","37余14"],["668 ÷ 48","13余44"],["640 ÷ 32","20"],["466 ÷ 19","24余10"],["744 ÷ 32","23余8"],["204 ÷ 19","10余14"],["158 ÷ 31","5余3"],["418 ÷ 27","15余13"],["405 ÷ 27","15"],["737 ÷ 66","11余11"],["651 ÷ 21","31"],["916 ÷ 25","36余16"],["407 ÷ 11","37"],["578 ÷ 56","10余18"],["412 ÷ 59","6余58"],["912 ÷ 76","12"],["921 ÷ 84","10余81"],["116 ÷ 27","4余8"],["584 ÷ 73","8"],["617 + 2917","3534"],["1007 − 497","510"],["6354 − 1607","4747"],["6300 − 4528","1772"],["3112 + 1929","5041"],["2006 − 1937","69"],["1003 − 913","90"],["1869 + 1813","3682"],["5006 − 668","4338"],["3002 − 1936","1066"],["6005 − 1364","4641"],["1006 − 129","877"],["2297 + 7245","9542"],["1079 + 5451","6530"],["4600 − 3245","1355"],["7894 + 486","8380"],["3532 − 1956","1576"],["2282 − 536","1746"],["2300 − 1231","1069"],["7600 − 3689","3911"],["6008 − 2914","3094"],["2600 − 1829","771"],["5831 − 2744","3087"],["9004 − 3734","5270"],["3003 − 2409","594"],["2768 + 6163","8931"],["6550 + 972","7522"],["3155 + 5077","8232"],["9001 − 5563","3438"],["2009 − 1339","670"],["6002 − 853","5149"],["5726 + 1754","7480"],["3400 − 2912","488"],["1860 + 5842","7702"],["1006 − 979","27"],["9003 − 1154","7849"],["509 + 8844","9353"],["7800 − 1137","6663"],["9300 − 967","8333"],["6036 + 2285","8321"],["4200 − 3662","538"],["3734 − 3178","556"],["5492 + 1615","7107"],["9007 − 619","8388"],["2134 + 6788","8922"],["6915 + 295","7210"],["3073 − 1139","1934"],["8800 − 2256","6544"],["6995 + 2178","9173"],["4006 − 3340","666"],["945 × 3","2835"],["986 × 8","7888"],["185 × 7","1295"],["29 × 8","232"],["13 × 7","91"],["846 × 8","6768"],["706 × 4","2824"],["869 × 8","6952"],["32 × 5","160"],["24 × 9","216"],["433 × 3","1299"],["524 × 6","3144"],["802 × 6","4812"],["901 × 2","1802"],["53 × 5","265"],["103 × 6","618"],["706 × 8","5648"],["36 × 6","216"],["95 × 2","190"],["17 × 2","34"],["781 × 9","7029"],["22 × 8","176"],["606 × 6","3636"],["464 × 8","3712"],["509 × 8","4072"],["64 × 3","192"],["332 × 2","664"],["892 × 6","5352"],["371 × 9","3339"],["46 × 5","230"],["454 × 3","1362"],["754 × 8","6032"],["299 × 8","2392"],["344 × 8","2752"],["193 × 4","772"],["767 × 2","1534"],["779 × 7","5453"],["332 × 9","2988"],["424 × 9","3816"],["79 × 2","158"],["89 × 3","267"],["103 × 4","412"],["405 × 7","2835"],["46 × 6","276"],["273 × 4","1092"],["21 × 2","42"],["939 × 9","8451"],["243 × 6","1458"],["492 × 2","984"],["607 × 5","3035"],["275 ÷ 7","39余2"],["450 ÷ 8","56余2"],["525 ÷ 7","75"],["48 ÷ 4","12"],["752 ÷ 6","125余2"],["42 ÷ 3","14"],["901 ÷ 9","100余1"],["168 ÷ 8","21"],["937 ÷ 8","117余1"],["388 ÷ 4","97"],["62 ÷ 2","31"],["522 ÷ 9","58"],["63 ÷ 3","21"],["188 ÷ 2","94"],["62 ÷ 3","20余2"],["120 ÷ 3","40"],["230 ÷ 6","38余2"],["927 ÷ 3","309"],["596 ÷ 8","74余4"],["273 ÷ 7","39"],["750 ÷ 6","125"],["133 ÷ 7","19"],["858 ÷ 6","143"],["147 ÷ 5","29余2"],["658 ÷ 7","94"],["249 ÷ 3","83"],["471 ÷ 3","157"],["360 ÷ 6","60"],["244 ÷ 2","122"],["178 ÷ 4","44余2"],["322 ÷ 8","40余2"],["748 ÷ 4","187"],["386 ÷ 4","96余2"],["400 ÷ 3","133余1"],["420 ÷ 6","70"],["630 ÷ 6","105"],["959 ÷ 7","137"],["193 ÷ 3","64余1"],["180 ÷ 5","36"],["280 ÷ 5","56"],["371 ÷ 5","74余1"],["819 ÷ 9","91"],["330 ÷ 2","165"],["636 ÷ 6","106"],["628 ÷ 8","78余4"],["575 ÷ 4","143余3"],["98 ÷ 6","16余2"],["618 ÷ 6","103"],["125 ÷ 3","41余2"],["368 ÷ 2","184"],["96 − 4 × 9","60"],["67 − 5 × 7","32"],["(158 + 19) × 8","1416"],["169 − 27 × 6","7"],["21 ÷ (31 − 24)","3"],["76 × (17 − 6)","836"],["(112 + 119) ÷ 7","33"],["(22 − 18) × 3","12"],["(17 + 28) ÷ 5","9"],["172 × (21 − 6)","2580"],["24 × 7 − 78","90"],["30 × 7 − 47","163"],["84 × (17 − 6)","924"],["(21 + 3) ÷ 4","6"],["117 − 10 × 5","67"],["115 × (29 − 5)","2760"],["21 × 6 ÷ 9","14"],["87 × (28 − 2)","2262"],["129 × (15 − 4)","1419"],["(133 + 8) × 3","423"],["(159 + 15) × 5","870"],["(35 − 14) × 3","63"],["62 − 21 × 2","20"],["84 ÷ 7 + 97","109"],["104 ÷ (12 − 4)","13"],["130 − 182 ÷ 7","104"],["44 + 20 × 7","184"],["10 × 7 − 48","22"],["(146 + 28) × 2","348"],["176 + 21 × 3","239"],["77 ÷ 7 + 197","208"],["36 ÷ 6 + 66","72"],["(143 + 23) × 6","996"],["147 − 184 ÷ 8","124"],["11 × 4 − 25","19"],["3 × 5 − 9","6"],["29 × 7 − 40","163"],["243 ÷ (14 − 5)","27"],["184 − 21 × 8","16"],["159 + 8 × 6","207"],["207 ÷ 9 + 170","193"],["22 × 9 ÷ 3","66"],["110 ÷ 5 + 169","191"],["(118 − 15) × 3","309"],["10 × 6 − 14","46"],["46 ÷ 2 + 129","152"],["162 × (18 − 9)","1458"],["(91 − 27) × 4","256"],["270 ÷ (33 − 24)","30"],["16 × 9 − 22","122"]];
+const FWORD=[["city","城市"],["building","建筑物"],["flat","公寓"],["street","街道"],["country","乡村"],["farm","农场"],["house","房子"],["people","人"],["live","居住"],["many","许多"],["place","地方"],["quiet","安静的"],["eagle","老鹰"],["owl","猫头鹰"],["honeybee","蜜蜂"],["nest","巢穴"],["tree hole","树洞"],["safe","安全的"],["there","那里"],["snake","蛇"],["hive","蜂巢"],["under","在下面"],["at night","晚上"],["make honey","酿蜜"],["plus","加"],["equal","等于"],["answer","答案"],["minus","减"],["odd numbers","奇数"],["even numbers","偶数"],["use","使用"],["help","帮助"],["count","数数"],["thing","东西"],["say","说"],["every day","每天"],["how many","多少"],["supermarket","超市"],["a bag of rice","一袋米"],["a box of eggs","一盒鸡蛋"],["a bottle of juice","一瓶果汁"],["buy","买"],["sell","卖"],["need","需要"],["shopping list","购物单"],["each","每个"],["team","队"],["candy","糖果"],["bread","面包"],["win","获胜"],["share","分享"],["water","水；浇水"],["how much","多少钱"],["a bar of chocolate","一块巧克力"],["spring","春天"],["warm","温暖的"],["summer","夏天"],["hot","炎热的"],["autumn","秋天"],["cool","凉爽的"],["winter","冬天"],["cold","寒冷的"],["parent","父亲或母亲"],["season","季节"],["year","年"],["grow","生长"],["get","变得"],["usually","通常"],["after","在……之后"],["fall","落下"],["turn","变成"],["often","经常"],["snow","雪"],["then","然后"],["begin","开始"],["flower","花"],["fruit","水果"],["leaf","叶子"],["soil","土壤"],["sunflower","向日葵"],["seed","种子"],["put","放"],["plant","植物；种植"],["root","根"],["tall","高的"],["round","圆形的"],["oil","食用油"],["amazing","令人惊叹的"],["green light","绿灯"],["red light","红灯"],["wait","等待"],["cross","穿过"],["Mr","先生"],["way","路线"],["road","马路"],["should","应该"],["first","首先"],["left","左边"],["car","小汽车"],["right","右边"],["skate","滑滑板"],["sorry","对不起"],["late","迟到的"],["go shopping","去购物"],["go for a walk","去散步"],["use the internet","上网"],["do exercise","做运动"],["do housework","做家务"],["do gardening","做园艺"],["grandparent","祖父母"],["always","总是"]];
+/* 意思相近、放在一起会分不清的单词，不在同一局出现 */
+const FSIM=[['street','road','way'],['get','turn'],['often','usually','always'],['first','then'],['many','how many','how much'],['plant','flower','sunflower','seed']];
+/* 洗牌发题：一轮发完才会重复 */
+function deal(box,n){if(!Array.isArray(box.d)||!box.d.length){box.d=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[box.d[i],box.d[j]]=[box.d[j],box.d[i]];}}return box.d.pop();}
+
+/* ================= 战斗机打陨石：答对1题得1颗炮弹，陨石30秒一颗、30秒落地，连续击落15颗得1颗星 ================= */
+const JGOAL=15,JSEC=30;
+let JT=null;
+function vJet(){return `<header class="hud"><button class="btn stone sm" data-act="jpause">暂停</button><span class="hudmid"><b>战斗机打陨石</b><span>连续击落 <b id="js">${S.jet.streak}</b> / ${JGOAL}</span></span><span class="pill">${star(18)}<span id="jst">${S.stars}</span></span></header>
+<div class="cvwrap jcv"><canvas id="cv" aria-label="战斗机打陨石的游戏画面，左右拖动飞机"></canvas></div>
+<div class="jq"><b id="jq"></b><button class="btn stone sm" data-act="jskip">换一题</button></div>
+<div class="jin"><div class="disp" id="jd"></div><button class="btn gold" data-act="jsub">提交</button></div>
+<div class="jpad">${['1','2','3','4','5','⌫','6','7','8','9','0','余'].map(k=>`<button class="key ${k==='⌫'?'del':k==='余'?'sep':''}" data-act="jk" data-k="${k}">${k}</button>`).join('')}</div>
+<button class="btn dia" id="jf" data-act="jfire"></button>`;}
+function jetStart(){closeOv();tStop();cdStop();G=null;V.screen='jet';render();window.scrollTo(0,0);
+ const cv=$('#cv'),W=Math.min(cv.parentElement.clientWidth-8,520);cv.style.height='200px';$('#jf').textContent='起飞';
+ const safe=Math.max(0,(parseFloat(getComputedStyle($('#app')).paddingBottom)||32)-32),H=Math.round(Math.max(200,Math.min(520,200+window.innerHeight-$('#jf').getBoundingClientRect().bottom-14-safe))),dpr=Math.min(3,window.devicePixelRatio||1);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const j=S.jet;JT={c:c,W:W,H:H,x:W/2,vx:0,run:false,t:0,next:j.next==null?2:j.next,rock:j.rock?mkRock(j.rock.x,j.rock.p):null,sh:[],bits:[],msg:'',msgT:0,shake:0,flash:0,q:null,inp:'',miss:0,lock:false,last:performance.now(),
+  sky:Array.from({length:46},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()}))};
+ let pid=null,px=0;cv.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;px=e.clientX;try{cv.setPointerCapture(pid);}catch(x){}});
+ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!JT)return;jetMove(e.clientX-px);px=e.clientX;});
+ const up=e=>{if(e.pointerId===pid)pid=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ jetQ();jetBtn();const me=JT;requestAnimationFrame(function f(now){if(JT!==me||V.screen!=='jet')return;const dt=Math.min(.25,Math.max(0,(now-me.last)/1000));me.last=now;jetTick(dt);jetDraw();requestAnimationFrame(f);});}
+function mkRock(x,p){return {x:x,p:p,r:30,a:Math.random()*6,s:Array.from({length:11},()=>.8+Math.random()*.28)};}
+function jetMove(dx){JT.x=Math.max(34,Math.min(JT.W-34,JT.x+dx*1.15));JT.vx=Math.max(-1,Math.min(1,JT.vx*.6+dx*.09));}
+function jetSay(t,s){JT.msg=t;JT.msgT=s||1.4;}
+function jetKeep(){if(!JT)return;S.jet.rock=JT.rock?{x:JT.rock.x,p:JT.rock.p}:null;S.jet.next=JT.next;save();}
+function jetQ(){JT.q=JCALC[deal(S.jet,JCALC.length)];JT.inp='';JT.miss=0;JT.lock=false;$('#jq').textContent=JT.q[0]+(/x/.test(JT.q[0])?'':' =');jetInp();}
+function jetInp(t,no){const d=$('#jd');if(!d)return;d.classList.toggle('no',!!no);const eqn=/x/.test(JT.q[0]);d.innerHTML=t?esc(t):(eqn?'<em>x =</em>':'')+(JT.inp?`<span>${esc(JT.inp)}</span>`:`<span style="font-size:15px;color:var(--muted)">${/^\d+ ÷ \d+$/.test(JT.q[0])?'有余数就按“余”，如 5余2':'算出答案，得1颗炮弹'}</span>`);}
+function jetBtn(){const b=$('#jf');if(!b)return;const a=S.jet.ammo;b.disabled=JT.run&&(!a||!JT.rock);b.className='btn '+(JT.run?'red':'dia');b.textContent=!JT.run?`起飞！（已有 ${a} 颗炮弹）`:a?(JT.rock?`发射（炮弹 ${a} 颗）`:`等下一颗陨石（炮弹 ${a} 颗）`):'没有炮弹，快答题！';$('#js').textContent=S.jet.streak;$('#jst').textContent=S.stars;}
+function jetKey(k){if(!JT||JT.lock)return;if(k==='⌫')JT.inp=JT.inp.slice(0,-1);else if(k==='余'){if(JT.inp&&JT.inp.indexOf('余')<0)JT.inp+=k;}else if(JT.inp.length<9)JT.inp+=k;sfx('tap');jetInp();}
+function jetSubmit(){if(!JT||JT.lock||!JT.inp)return;const v=JT.inp.split('余').map(s=>s===''?'?':String(+s)).join('余').replace(/余0$/,'');
+ if(v===JT.q[1]){S.jet.ammo++;S.jet.right=(S.jet.right||0)+1;jetSay('炮弹 +1');sfx('ok');jetQ();jetKeep();jetBtn();return;}
+ JT.miss++;sfx('bad');const d=$('#jd');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');
+ if(JT.miss<2){JT.inp='';jetInp();jetSay('差一点，再算一遍');return;}
+ JT.lock=true;const me=JT;jetInp('答案是 '+JT.q[1],1);setTimeout(()=>{if(JT===me&&V.screen==='jet')jetQ();},2600);}
+function jetFire(){if(!JT)return;if(!JT.run){JT.run=true;jetSay('出发！',1);sfx('rec');jetBtn();return;}
+ if(!S.jet.ammo||!JT.rock)return;S.jet.ammo--;JT.sh.push({x:JT.x,y:JT.H-120,ck:false});sfx('tap');jetKeep();jetBtn();}
+function jetPause(){if(!JT)return;const w=JT.run;JT.run=false;JT.hold=w;jetKeep();
+ ov(`<div class="modal"><h2>暂停一下</h2><p>炮弹、连击数和陨石的位置都存好了。</p><div class="hint">答对1题得1颗炮弹。拖动战斗机对准陨石，再按“发射”。<br>打偏只浪费1颗炮弹；陨石落地，连击才从头数。<br>连续击落 ${JGOAL} 颗，得 <b>1颗星</b>。</div><button class="btn gold xl" data-act="jresume">继续</button><button class="btn stone xl" data-act="home">回基地</button></div>`);}
+function boom(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*190;JT.bits.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.5+Math.random()*.5,r:2+Math.random()*5,c:cols[i%cols.length]});}}
+const rockY=r=>-30+(JT.H-10)*r.p;
+function jetTick(dt){const J=JT;J.t+=dt;if(J.msgT>0)J.msgT-=dt;if(J.shake>0)J.shake-=dt;if(J.flash>0)J.flash-=dt;J.vx*=Math.pow(.02,dt);
+ J.sky.forEach(s=>{s.y+=dt*(J.run?70:16)*s.z;if(s.y>J.H){s.y=-4;s.x=Math.random()*J.W;}});
+ J.bits=J.bits.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;return b.t>0;});
+ if(!J.run)return;
+ if(J.rock){J.rock.p+=dt/JSEC;J.rock.a+=dt*.5;}
+ J.sh=J.sh.filter(s=>{s.y-=J.H*1.7*dt;if(!s.ck&&J.rock&&s.y<=rockY(J.rock)+J.rock.r){s.ck=true;
+   if(Math.abs(s.x-J.rock.x*J.W)<=J.rock.r+14){jetHit();return false;}}
+  if(s.y<-30){jetSay('打偏了，再对准一点');return false;}return true;});
+ if(J.rock&&J.rock.p>=.99999){boom(J.rock.x*J.W,J.H-24,36,['#ff8a2a','#ea4c3f','#5d6680']);J.rock=null;J.shake=.5;const had=S.jet.streak;S.jet.streak=0;jetSay(had?'陨石落地，连击从头数':'陨石落地了',2);sfx('bad');jetKeep();jetBtn();}
+ J.next-=dt;if(J.next<=0){J.next+=JSEC;if(J.next<=0)J.next=JSEC;if(!J.rock)J.rock=mkRock(.12+Math.random()*.76,(JSEC-J.next)/JSEC);jetKeep();jetBtn();}}
+function jetHit(){const r=JT.rock;boom(r.x*JT.W,rockY(r),60,['#ffc531','#ff8a2a','#ffffff','#8d7a6b']);JT.rock=null;JT.flash=.18;S.jet.streak++;S.jet.hits=(S.jet.hits||0)+1;
+ if(S.jet.streak>=JGOAL){S.jet.streak=0;S.jet.stars=(S.jet.stars||0)+1;S.stars++;S.earned++;jetSay('连中15颗，星星 +1！',3);confetti(60);sfx('rec');}
+ else{jetSay('命中！连击 '+S.jet.streak);sfx('ok');}jetKeep();jetBtn();}
+function drawJet(c,x,y,k,bank,t,hot){c.save();c.translate(x,y);c.rotate(bank*.16);c.scale(k*(1-Math.abs(bank)*.22),k);c.lineJoin='round';
+ const P=(pts,f,s,w)=>{[1,-1].forEach(m=>{c.beginPath();pts.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]*m,p[1]));c.closePath();c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=w||1.2;c.stroke();}});};
+ const L='#0b1226',fl=(hot?26:12)+Math.sin(t*38)*4+Math.sin(t*61)*3;
+ [-5.5,5.5].forEach(e=>{const g=c.createLinearGradient(0,41,0,44+fl);g.addColorStop(0,'#ffffff');g.addColorStop(.25,'#7fe9ff');g.addColorStop(.6,'#ff9a2a');g.addColorStop(1,'rgba(234,76,63,0)');c.fillStyle=g;c.beginPath();c.moveTo(e-4,41);c.quadraticCurveTo(e-3,44+fl*.5,e,44+fl);c.quadraticCurveTo(e+3,44+fl*.5,e+4,41);c.fill();});
+ const wg=c.createLinearGradient(0,-15,0,32);wg.addColorStop(0,'#7c8cab');wg.addColorStop(1,'#3b4866');
+ P([[8,25],[25,40],[25,46],[9,42]],wg,L);
+ P([[8,-14],[49,21],[49,28],[30,26],[11,31]],wg,L);
+ P([[26,1.4],[49,21],[49,24],[24,3]],'#ffc531');
+ P([[33,24],[49,26],[49,28],[30,26]],'#ea4c3f');
+ P([[47.6,8],[50.2,3],[52.8,8],[52.8,30],[47.6,30]],'#eef3fb',L,1);P([[48.4,6.6],[50.2,3],[52,6.6]],'#ea4c3f');
+ P([[29,12],[31,8],[33,12],[33,30],[29,30]],'#dfe7f5',L,1);
+ P([[6,-27],[21,-13],[21,-9],[8,-14]],'#8fa0c0',L);
+ const b=c.createLinearGradient(-12,0,12,0);b.addColorStop(0,'#56658a');b.addColorStop(.38,'#c9d4e8');b.addColorStop(.6,'#aab8d2');b.addColorStop(1,'#43506f');
+ c.beginPath();c.moveTo(0,-62);c.bezierCurveTo(4,-52,6,-42,7,-28);c.lineTo(12,-12);c.lineTo(12,28);c.lineTo(10,41);c.lineTo(-10,41);c.lineTo(-12,28);c.lineTo(-12,-12);c.lineTo(-7,-28);c.bezierCurveTo(-6,-42,-4,-52,0,-62);c.fillStyle=b;c.fill();c.strokeStyle=L;c.lineWidth=1.4;c.stroke();
+ c.fillStyle='#ea4c3f';c.beginPath();c.moveTo(0,-62);c.lineTo(3.4,-51);c.lineTo(-3.4,-51);c.fill();
+ P([[8.5,-12],[12,-10],[12,0],[9.4,2]],'#141c34');
+ P([[6,12],[10,20],[12.6,37],[9,38]],'#2c3856',L,1);P([[7,15],[9.4,20],[10,24],[7.6,22]],'#ffc531');
+ c.strokeStyle='rgba(11,18,38,.4)';c.lineWidth=1;c.beginPath();c.moveTo(0,-6);c.lineTo(0,38);c.moveTo(-7,6);c.lineTo(7,6);c.stroke();
+ [-5.5,5.5].forEach(e=>{c.fillStyle='#1a2238';c.fillRect(e-4.4,37,8.8,6);c.fillStyle='#ff9a2a';c.fillRect(e-3,41,6,2);});
+ const g=c.createLinearGradient(-4,-40,5,-12);g.addColorStop(0,'#d9fbff');g.addColorStop(.35,'#44dcd3');g.addColorStop(1,'#0d5f86');c.beginPath();c.ellipse(0,-26,4.6,13,0,0,7);c.fillStyle=g;c.fill();c.strokeStyle=L;c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(-1.5,-31,1,5,0,0,7);c.fill();
+ c.restore();}
+function jetDraw(){const J=JT,c=J.c,W=J.W,H=J.H;c.save();if(J.shake>0)c.translate((Math.random()-.5)*9,(Math.random()-.5)*9);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070b1e');g.addColorStop(.6,'#1a2a5c');g.addColorStop(1,'#3d5aa0');c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+ J.sky.forEach(s=>{c.fillStyle='rgba(255,255,255,'+(.25+s.z*.5)+')';c.fillRect(s.x,s.y,1.6,J.run?3+s.z*7:2);});
+ if(J.rock){const r=J.rock,x=r.x*W,y=rockY(r);const f=c.createLinearGradient(0,y-r.r*2.9,0,y);f.addColorStop(0,'rgba(255,138,42,0)');f.addColorStop(1,'rgba(255,170,50,.85)');c.fillStyle=f;c.beginPath();c.moveTo(x-r.r*.9,y);c.lineTo(x-r.r*.2+Math.sin(J.t*20)*4,y-r.r*2.9);c.lineTo(x+r.r*.9,y);c.fill();
+  c.save();c.translate(x,y);c.rotate(r.a);c.beginPath();r.s.forEach((m,i)=>{const a=i/r.s.length*6.283;c[i?'lineTo':'moveTo'](Math.cos(a)*r.r*m,Math.sin(a)*r.r*m);});c.closePath();const q=c.createRadialGradient(-8,-10,3,0,0,r.r);q.addColorStop(0,'#c9ad95');q.addColorStop(1,'#5b463b');c.fillStyle=q;c.fill();c.strokeStyle='#23170f';c.lineWidth=2;c.stroke();[[-9,6,7],[10,-8,5],[8,12,4],[-6,-14,3.5]].forEach(h=>{c.fillStyle='rgba(35,23,15,.5)';c.beginPath();c.arc(h[0],h[1],h[2],0,7);c.fill();});c.restore();}
+ J.sh.forEach(s=>{const f=c.createLinearGradient(0,s.y,0,s.y+34);f.addColorStop(0,'#fff');f.addColorStop(.3,'#ffc531');f.addColorStop(1,'rgba(234,76,63,0)');c.fillStyle=f;c.fillRect(s.x-3.5,s.y,7,34);c.fillStyle='#fff';c.beginPath();c.arc(s.x,s.y,5,0,7);c.fill();});
+ if(J.run&&J.rock&&S.jet.ammo){c.strokeStyle='rgba(68,220,211,.38)';c.lineWidth=2;c.setLineDash([5,9]);c.beginPath();c.moveTo(J.x,H-122);c.lineTo(J.x,0);c.stroke();c.setLineDash([]);}
+ drawJet(c,J.x,H-62,.92,J.vx,J.t,J.run);
+ J.bits.forEach(b=>{c.globalAlpha=Math.min(1,b.t*2);c.fillStyle=b.c;c.fillRect(b.x-b.r/2,b.y-b.r/2,b.r,b.r);});c.globalAlpha=1;
+ if(J.flash>0){c.fillStyle='rgba(255,255,255,'+J.flash*2+')';c.fillRect(0,0,W,H);}c.restore();
+ const T=(t,x,y,s,col,al)=>{c.font='900 '+s+'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';c.textAlign=al||'center';c.fillStyle='#0c1124';c.fillText(t,x+2,y+2);c.fillStyle=col;c.fillText(t,x,y);};
+ if(!J.run&&!J.hold){T('先答题攒炮弹，准备好就起飞',W/2,H*.3,19,'#ffc531');T('左右拖动，移动战斗机',W/2,H*.3+27,15,'#b4bdd9');}
+ else if(J.run&&!J.rock)T('下一颗陨石 '+Math.ceil(Math.max(0,J.next))+' 秒',W/2,24,15,'#b4bdd9');
+ if(J.msgT>0&&J.msg)T(J.msg,W/2,H*.5,24,'#44dcd3');}
+
+/* ================= 青蛙过河：左边4个单词、右边4个打乱的意思，配对成功障碍物消失，全部配好才能过河 ================= */
+let FR=null;
+const OBS=['<path d="M4 34 Q2 16 16 9 Q30 1 40 14 Q48 24 44 34 Z" fill="#8a93ab" stroke="#1b1405" stroke-width="2.5"/><path d="M15 18 Q22 10 30 13" fill="none" stroke="#d5dbea" stroke-width="3"/>',
+ '<g stroke="#1b1405" stroke-width="2"><rect x="4" y="14" width="38" height="18" rx="9" fill="#a0632e"/><ellipse cx="38" cy="23" rx="6" ry="9" fill="#e3b679"/></g><path d="M11 20H28M14 26H26" stroke="#5e381b" stroke-width="2.5"/>',
+ '<path d="M24 2L29 11 39 7 36 17 46 21 37 26 41 35H7L11 26 2 21 12 17 9 7 19 11Z" fill="#7a3fa0" stroke="#1b1405" stroke-width="2.5"/><circle cx="19" cy="21" r="3" fill="#fff"/><circle cx="29" cy="21" r="3" fill="#fff"/><path d="M18 29Q24 24 30 29" stroke="#fff" stroke-width="2" fill="none"/>'];
+const FROG='<svg viewBox="0 0 60 56" width="60" height="56"><g stroke="#123d1a" stroke-width="2.5" stroke-linejoin="round"><path d="M12 36Q-2 40 5 52L18 50M48 36Q62 40 55 52L42 50" fill="#3fae3a"/><ellipse cx="30" cy="35" rx="21" ry="17" fill="#63d34f"/><ellipse cx="30" cy="42" rx="13" ry="9" fill="#e4f8c4" stroke="none"/><circle cx="18" cy="15" r="9" fill="#63d34f"/><circle cx="42" cy="15" r="9" fill="#63d34f"/></g><circle cx="18" cy="14" r="5.5" fill="#fff"/><circle cx="42" cy="14" r="5.5" fill="#fff"/><circle cx="18.5" cy="13" r="3" fill="#0c1124"/><circle cx="41.5" cy="13" r="3" fill="#0c1124"/><path d="M19 29Q30 38 41 29" fill="none" stroke="#123d1a" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="28" r="3" fill="#ff9a9a"/><circle cx="47" cy="28" r="3" fill="#ff9a9a"/></svg>';
+function frogNew(){closeOv();tStop();cdStop();G=null;JT=null;const ids=[],back=[];let g=0;
+ while(ids.length<4&&g++<400){const i=deal(S.frog,FWORD.length),w=FWORD[i][0];if(ids.indexOf(i)>=0||back.indexOf(i)>=0||ids.some(k=>FSIM.some(s=>s.indexOf(w)>=0&&s.indexOf(FWORD[k][0])>=0))){if(ids.indexOf(i)<0&&back.indexOf(i)<0)back.push(i);continue;}ids.push(i);}
+ S.frog.d=back.concat(S.frog.d);save();
+ const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};let r=sh(ids);while(r.every((v,i)=>v===ids[i]))r=sh(ids);
+ FR={l:ids,r:r,ok:[],sel:null,bad:0,busy:false,ob:Array.from({length:8},()=>Math.floor(Math.random()*3))};V.screen='frog';render();frogPut(...frogAt('.bank.low'));}
+function vFrog(){const pad=(side,i,k)=>{const w=FWORD[i][side==='l'?0:1];return `<button class="lily" data-act="lily" data-s="${side}" data-i="${i}"${w.length>12?' style="font-size:16px"':''}><svg viewBox="0 0 48 36" aria-hidden="true">${OBS[FR.ob[k]]}</svg><span>${esc(w)}</span></button>`;};
+ return `<header class="hud"><button class="btn stone sm" data-act="home">退出</button><span class="hudmid"><b>青蛙过河</b><span>已经过河 ${S.frog.wins} 次</span></span><span class="pill">${star(18)}${S.stars}</span></header>
+<div class="scene" id="scene"><div class="bank" id="goal">对岸</div><div class="river">${[0,1,2,3].map(k=>pad('l',FR.l[k],k*2)+pad('r',FR.r[k],k*2+1)).join('')}</div><div class="bank low"></div><div class="frog" id="frog">${FROG}</div></div>
+<p class="fmsg" id="fmsg">点一个单词，再点它的意思</p>`;}
+function frogAt(q){const e=typeof q==='string'?$(q):q,s=$('#scene').getBoundingClientRect(),r=e.getBoundingClientRect();return [r.left-s.left-4+r.width/2-30,r.top-s.top-4+r.height/2-30];}
+function frogPut(x,y){FR.x=x;FR.y=y;const f=$('#frog');if(f)f.style.transform=`translate(${x}px,${y}px)`;}
+function frogTap(d,b){if(!FR||FR.busy||V.screen!=='frog')return;const i=+d.i,m=$('#fmsg');if(FR.ok.indexOf(i)>=0)return;
+ if(!FR.sel||FR.sel.s===d.s){const same=FR.sel&&FR.sel.b===b;if(FR.sel)FR.sel.b.classList.remove('sel');FR.sel=same?null:{s:d.s,i:i,b:b};if(!same)b.classList.add('sel');sfx('tap');return;}
+ const a=FR.sel;FR.sel=null;a.b.classList.remove('sel');
+ if(a.i!==i){FR.bad++;[a.b,b].forEach(e=>{e.classList.remove('shake');void e.offsetWidth;e.classList.add('err','shake');setTimeout(()=>e.classList.remove('err','shake'),500);});m.textContent='这两个不是一对，障碍物还在，再试试';sfx('bad');return;}
+ FR.ok.push(i);[a.b,b].forEach(e=>e.classList.add('ok'));sfx('ok');
+ if(FR.ok.length<4){m.textContent=`配对成功！还差 ${4-FR.ok.length} 组，青蛙才能过河`;return;}
+ FR.busy=true;S.frog.wins++;S.stars++;S.earned++;save();m.textContent='障碍物全清掉了，过河！';setTimeout(frogGo,450);}
+function frogGo(){const me=FR;if(!me||V.screen!=='frog')return;window.scrollTo(0,0);const p=[...document.querySelectorAll('.lily')],path=[p[6],p[7],p[5],p[4],p[2],p[3],p[1],p[0],$('#goal')];let n=0;
+ (function hop(){if(FR!==me||V.screen!=='frog')return;if(n>=path.length)return frogWin();const a=[FR.x,FR.y],b=frogAt(path[n++]),t0=performance.now();sfx('tap');
+  (function f(now){if(FR!==me||V.screen!=='frog')return;const k=Math.min(1,Math.max(0,(now-t0)/330));frogPut(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*34);if(k<1)requestAnimationFrame(f);else setTimeout(hop,70);})(t0);})();}
+function frogWin(){const f=FR;confetti(50);sfx('rec');ov(`<div class="modal"><div style="display:flex;justify-content:center">${FROG}</div><h2>成功过河！</h2><div class="plus">${star(44)}+1</div><p class="muted">${f.bad?`配错了 ${f.bad} 次，再看一眼这4个：`:'一次都没错，太厉害了！'}</p><div class="hint">${f.l.map(i=>`<b>${esc(FWORD[i][0])}</b>　${esc(FWORD[i][1])}`).join('<br>')}</div><button class="btn gold xl" data-act="frog">再过一次河</button><button class="btn stone xl" data-act="home">回基地</button></div>`);}
+
 /* ================= 文案 ================= */
 const PR=['命中！干得漂亮！','这题被你拿下了！','脑力满格！','稳稳命中目标！','铁钻T-7给你点赞！','方块大师就是你！','任务完成，特攻队员！','又一颗星星到手！','这操作，太专业了！'];
 const PR_REC=['速度太快了，铁钻都变形来追你了！','你刷新了自己的极限！','这速度，比火箭还快！','传奇特攻队员诞生！','纪录被你踩在脚下了！'];
@@ -1467,7 +1614,7 @@ function vHome(){const wn=wrongList().length;
  return `<header class="top"><div class="who"><small>特攻队员</small><b>${esc(S.name||'特攻队员')}</b></div><div class="tools"><button class="btn stone sm" data-act="sound">音效${S.sound?'开':'关'}</button><button class="btn stone sm" data-act="parent">家长</button></div></header>
 <section class="hero"><div class="bot">${robot(118)}</div><div class="bubble">${pick(BUB)}</div><div class="ground"></div></section>
 <div class="starbar">${star(44)}<b class="big">${S.stars}</b><span>颗星星</span></div>
-<div class="secs">${[['wb','s1','练习册任务','练习册第1～25页'],['calc','s2','计算特训','加减乘除，从加法开始']].map(x=>{const qs=LS.filter(L=>L.sec===x[0]).reduce((a,L)=>a.concat(L.qs),[]),d=qs.filter(q=>S.st[q.id]==='ok').length;return `<button class="secb ${x[1]}" data-act="sec" data-s="${x[0]}"><b>${x[2]}</b><small>${x[3]}</small><span class="cnt">${d}/${qs.length}</span></button>`;}).join('')}<button class="secb s3" data-act="sec" data-s="xm"><b>测评卷闯关</b><small>5题一关，完成10关玩一次追逐战${tickets()?`（现在有 ${tickets()} 次）`:''}</small><span class="cnt">${xDone()}/${XL.length}关</span></button></div>
+<div class="secs">${[['wb','s1','练习册任务','练习册第1～25页'],['calc','s2','计算特训','加减乘除，从加法开始']].map(x=>{const qs=LS.filter(L=>L.sec===x[0]).reduce((a,L)=>a.concat(L.qs),[]),d=qs.filter(q=>S.st[q.id]==='ok').length;return `<button class="secb ${x[1]}" data-act="sec" data-s="${x[0]}"><b>${x[2]}</b><small>${x[3]}</small><span class="cnt">${d}/${qs.length}</span></button>`;}).join('')}<button class="secb s3" data-act="sec" data-s="xm"><b>测评卷闯关</b><small>5题一关，完成10关玩一次追逐战${tickets()?`（现在有 ${tickets()} 次）`:''}</small><span class="cnt">${xDone()}/${XL.length}关</span></button><button class="secb s4" data-act="jet"><b>战斗机打陨石</b><small>答对计算题得炮弹，连中15颗得1颗星</small><span class="cnt">连击 ${S.jet.streak}</span></button><button class="secb s5" data-act="frog"><b>青蛙过河</b><small>单词和意思配对，过河得1颗星</small><span class="cnt">${S.frog.wins} 次</span></button></div>
 <div class="row2"><button class="btn stone" data-act="wrong">错题本${wn?` <span class="badge">${wn}</span>`:''}</button><button class="btn stone" data-act="records">纪录墙</button></div>
 <h2 class="h2">愿望补给箱</h2><div class="crates">${S.wishes.map(crate).join('')}</div>
 ${canStore?'':'<p class="warn">这个浏览器不能保存进度，关掉页面后记录会丢失。请换用 Safari、Chrome 或 Edge 打开。</p>'}`;}
@@ -1510,7 +1657,7 @@ function vRecords(){const best=Object.keys(S.best).filter(id=>QMAP[id]).map(id=>
  const okN=Object.keys(S.st).filter(id=>S.st[id]==='ok').length;
  return `<header class="top"><button class="btn stone sm" data-act="home">返回基地</button><b class="ttl">纪录墙</b><span class="pill">${star(18)}${S.stars}</span></header>
 <div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快纪录</h2>${['c','n','z','ca'].map(k=>`<div class="recrow"><span>${RN[k]}</span><b>${S.rec[k]?fmt(S.rec[k].t)+' 秒':'还没有'}</b></div>`).join('')}<p class="muted" style="font-size:15px;margin-bottom:0">第一次做对一道题时，用时比纪录还短，就算打破纪录。</p></div>
-<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">战绩</h2><div class="recrow"><span>一共赢得星星</span><b>${S.earned} 颗</b></div><div class="recrow"><span>做对的题</span><b>${okN} 道</b></div><div class="recrow"><span>还在错题本里</span><b>${wrongList().length} 道</b></div><div class="recrow"><span>完成的测评卷关卡</span><b>${xDone()} / ${XL.length} 关</b></div><div class="recrow"><span>星星追逐战</span><b>${S.chase.wins||0} 胜 / ${S.chase.plays||0} 场</b></div><div class="recrow"><span>打开的补给箱</span><b>${S.wishes.filter(w=>w.done).length} 个</b></div></div>
+<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">战绩</h2><div class="recrow"><span>一共赢得星星</span><b>${S.earned} 颗</b></div><div class="recrow"><span>做对的题</span><b>${okN} 道</b></div><div class="recrow"><span>还在错题本里</span><b>${wrongList().length} 道</b></div><div class="recrow"><span>完成的测评卷关卡</span><b>${xDone()} / ${XL.length} 关</b></div><div class="recrow"><span>星星追逐战</span><b>${S.chase.wins||0} 胜 / ${S.chase.plays||0} 场</b></div><div class="recrow"><span>击落的陨石</span><b>${S.jet.hits} 颗</b></div><div class="recrow"><span>打陨石时算对的题</span><b>${S.jet.right} 道</b></div><div class="recrow"><span>青蛙过河</span><b>${S.frog.wins} 次</b></div><div class="recrow"><span>打开的补给箱</span><b>${S.wishes.filter(w=>w.done).length} 个</b></div></div>
 ${best.length?`<div class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">最快的五道题</h2>${best.map(b=>`<div class="recrow"><span>${esc(short(QMAP[b[0]].q,24))}</span><b>${fmt(b[1])} 秒</b></div>`).join('')}</div>`:''}`;}
 
 function pWish(){return `<div class="panel form">${S.wishes.map((w,i)=>`<div class="wrow"><span class="wno">${i+1}</span><input class="pw-name" value="${esc(w.name)}" maxlength="20" aria-label="愿望${i+1}"><input class="pw-cost" inputmode="numeric" value="${w.cost}" aria-label="愿望${i+1}需要的星星"><div class="wtools">${w.done?`<span class="tagdone">已兑现</span><button class="btn stone sm" data-act="wundo" data-i="${i}">撤销兑换（退回星星）</button>`:''}<button class="btn red sm" data-act="wdel" data-i="${i}">删除</button></div></div>`).join('')}
@@ -1539,7 +1686,7 @@ function vParent(){const t=V.tab||'wish',tabs=[['wish','愿望'],['add','添加�
  return `<header class="top"><button class="btn stone sm" data-act="home">退出家长中心</button><b class="ttl">家长中心</b><span></span></header>
 <div class="tabs">${tabs.map(x=>`<button class="btn sm tab ${t===x[0]?'on':''}" data-act="tab" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>${({wish:pWish,add:pAdd,key:pKey,set:pSet})[t]()}`;}
 
-const VIEWS={setup1:vSetup1,setup2:vSetup2,home:vHome,lessons:vLessons,play:vPlay,clear:vClear,wrong:vWrong,records:vRecords,parent:vParent,xclear:vXClear,chase:vChase};
+const VIEWS={setup1:vSetup1,setup2:vSetup2,home:vHome,lessons:vLessons,play:vPlay,clear:vClear,wrong:vWrong,records:vRecords,parent:vParent,xclear:vXClear,chase:vChase,jet:vJet,frog:vFrog};
 function render(){$('#app').innerHTML=(VIEWS[V.screen]||vHome)();if(V.screen!==V.prev){window.scrollTo(0,0);V.prev=V.screen;}
  if(V.screen==='parent'&&V.tab==='add')formVis();
  if(V.screen==='clear'||V.screen==='xclear')setTimeout(()=>{const s=$('#stage');if(s)s.classList.add('go');},350);}
@@ -1616,7 +1763,16 @@ const ACT={
  setup2(){const rows=[...document.querySelectorAll('.wrow')].map(r=>({name:r.querySelector('.w-name').value.trim(),cost:r.querySelector('.w-cost').value.trim()}));const list=[];
   for(const r of rows){if(!r.name&&!r.cost)continue;const c=parseInt(norm(r.cost),10);if(!r.name||!(c>=1)){$('#s-err').textContent='每个愿望都要写名字和星星数（大于0的整数）。';return;}list.push({name:r.name,cost:c,done:false});}
   if(list.length<5){$('#s-err').textContent='至少写5个愿望哦。';return;}S.wishes=list;save();V.screen='home';render();sfx('rec');},
- home(){tStop();cdStop();G=null;if(V.mode==='exam')V.mode='';V.screen='home';render();},
+ jet(){jetStart();},
+ jk(d){jetKey(d.k);},
+ jsub(){jetSubmit();},
+ jskip(){if(JT&&!JT.lock)jetQ();},
+ jfire(){jetFire();},
+ jpause(){jetPause();},
+ jresume(){closeOv();if(JT){JT.run=!!JT.hold;JT.hold=false;JT.last=performance.now();jetBtn();}},
+ frog(){frogNew();},
+ lily(d,b){frogTap(d,b);},
+ home(){if(JT){jetKeep();JT=null;}FR=null;closeOv();tStop();cdStop();G=null;if(V.mode==='exam')V.mode='';V.screen='home';render();},
  lessons(){V.screen='lessons';render();},
  sec(d){V.sec=d.s;V.screen='lessons';render();},
  start(d){closeOv();startLesson(d.id);},
@@ -1657,7 +1813,7 @@ const ACT={
  psname(){const n=$('#ps-name').value.trim();if(n)S.name=n;save();render();pmsg('代号已保存。');},
  pspin(){const p=norm($('#ps-pin').value);if(!/^[0-9]{4}$/.test(p))return pmsg('密码要是4位数字。',1);S.pin=p;save();render();pmsg('密码已修改。');},
  sadj(d){S.stars=Math.max(0,S.stars+(+d.n));save();render();},
- reset(){if(V.armed&&Date.now()-V.armed<5000){Object.assign(S,{stars:0,earned:0,got:{},st:{},wrong:[],rec:{},best:{},tries:{},xg:{},xst:{},chase:{used:0,plays:0,wins:0,best:0}});S.wishes.forEach(w=>{w.done=false;});V.armed=0;save();render();pmsg('答题进度和星星已清空。');}
+ reset(){if(V.armed&&Date.now()-V.armed<5000){Object.assign(S,{stars:0,earned:0,got:{},st:{},wrong:[],rec:{},best:{},tries:{},xg:{},xst:{},chase:{used:0,plays:0,wins:0,best:0},jet:blank().jet,frog:blank().frog});S.wishes.forEach(w=>{w.done=false;});V.armed=0;save();render();pmsg('答题进度和星星已清空。');}
   else{V.armed=Date.now();const b=$('#resetbtn');if(b)b.textContent='再点一次，确认清空';}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f)f(b.dataset,b,e);});
@@ -1666,6 +1822,7 @@ document.addEventListener('keydown',e=>{
  const o=$('#ov');
  if(o.classList.contains('show')){if($('#ov .pin')){if(/^[0-9]$/.test(e.key)){pinKey(e.key);e.preventDefault();}else if(e.key==='Backspace'){pinKey('⌫');e.preventDefault();}else if(e.key==='Escape')ACT.pinx();return;}
   if(e.key==='Enter'){const b=o.querySelector('[data-act="next"],[data-act="xnext"],[data-act="xfinish"],[data-act="xgo"],[data-act="chase"],[data-act="chaseback"],[data-act="closeov"]');if(b){e.preventDefault();b.click();}}return;}
+ if(V.screen==='jet'){const k=e.key;if(/^[0-9]$/.test(k))jetKey(k);else if(k==='Backspace')jetKey('⌫');else if(k==='Enter')jetSubmit();else if(k===' ')jetFire();else if(k==='ArrowLeft'&&JT)jetMove(-16);else if(k==='ArrowRight'&&JT)jetMove(16);else return;e.preventDefault();return;}
  if(V.screen==='chase'){if(e.key==='ArrowLeft'){e.preventDefault();chaseMove(-1);}else if(e.key==='ArrowRight'){e.preventDefault();chaseMove(1);}return;}
  if(V.screen!=='play'||V.locked)return;const q=cur();if(!q)return;
  if(q.t==='x'){if(e.key==='Enter'){e.preventDefault();submit();}return;}
